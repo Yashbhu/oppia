@@ -12,10 +12,10 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 10
       matrix:
-        browser: [original, modified]
         shard: [1, 2, 3, 4, 5]
+        browser: [original, modified]
         repeat: [1, 2]
     steps:
       - uses: actions/checkout@v4
