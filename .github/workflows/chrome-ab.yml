@@ -1,8 +1,12 @@
 name: Chrome controlled comparison
 on:
   workflow_dispatch:
-  push:
-    branches: [experiment/chrome-ab-24128]
+    inputs:
+      shards:
+        description: 'JSON list of Lighthouse shard numbers to compare'
+        required: true
+        default: '[1,2,3,4,5]'
+        type: string
 permissions:
   contents: read
 jobs:
@@ -14,7 +18,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(inputs.shards) }}
         browser: [original, modified]
         repeat: [1, 2]
     steps:
@@ -104,4 +108,4 @@ jobs:
           path: |
             evidence
             .lighthouseci
-            ../lhci-puppeteer-video
+            /home/runner/work/oppia/lhci-puppeteer-video
