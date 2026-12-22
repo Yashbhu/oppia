@@ -1,0 +1,107 @@
+name: Chrome controlled comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/chrome-ab-24128]
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [original, modified]
+        shard: [1, 2, 3, 4, 5]
+        repeat: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .chrome-experiment
+      - name: Record environment and source
+        run: |
+          mkdir -p evidence
+          { uname -a; cat /etc/os-release; echo "$ImageOS $ImageVersion"; git rev-parse HEAD; sha256sum .github/actions/install-chrome/action.yml .chrome-experiment/.github/actions/install-chrome/action.yml; } | tee evidence/environment.log
+          git diff --no-index .github/actions/install-chrome/action.yml .chrome-experiment/.github/actions/install-chrome/action.yml > evidence/installer.diff || test "$?" = 1
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+        with:
+          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+      - uses: ./.github/actions/generate-build-files
+      - name: Original installer
+        if: matrix.browser == 'original'
+        uses: ./.github/actions/install-chrome
+      - name: Modified installer
+        if: matrix.browser == 'modified'
+        uses: ./.chrome-experiment/.github/actions/install-chrome
+      - name: Verify browser and resolver
+        env:
+          ARM: ${{ matrix.browser }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' | tee evidence/browser.log
+          import os, subprocess
+          from scripts import common
+          common.setup_chrome_bin_env_variable()
+          selected = os.environ['CHROME_BIN']
+          print('Resolver:', selected, flush=True)
+          assert selected == '/usr/bin/google-chrome', selected
+          version = subprocess.check_output([selected, '--version'], text=True).strip()
+          print(version, flush=True)
+          expected = '102.0.5005.61' if os.environ['ARM'] == 'original' else '159.0.8154.112'
+          assert version.split()[-1] == expected, version
+          binary = '/opt/google/chrome/chrome' if os.environ['ARM'] == 'original' else '/opt/google/chrome-for-testing/159.0.8154.112/chrome'
+          result = subprocess.run(['ldd', binary], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          print(result.stdout, flush=True)
+          assert result.returncode == 0 and 'not found' not in result.stdout
+          dom = subprocess.check_output([selected, '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--dump-dom', 'data:text/html,<p>oppia-browser-probe</p>'], text=True, timeout=60)
+          print(dom, flush=True)
+          assert 'oppia-browser-probe' in dom
+          PY
+      - name: Run unchanged Lighthouse shard and preserve evidence
+        timeout-minutes: 60
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python -u .chrome-experiment/.github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+      - name: Verify Lighthouse browser identity from reports
+        if: always()
+        env:
+          ARM: ${{ matrix.browser }}
+        run: |
+          python - <<'PYCODE' | tee evidence/lighthouse-browser.log
+          import json, os
+          from pathlib import Path
+          major = '102' if os.environ['ARM'] == 'original' else '159'
+          reports = []
+          for path in Path('evidence/reports').glob('*.json'):
+              report = json.loads(path.read_text())
+              if isinstance(report, dict) and 'lighthouseVersion' in report:
+                  reports.append(report)
+          assert reports, 'No Lighthouse reports: browser use remains unverified'
+          for report in reports:
+              host = report.get('environment', {}).get('hostUserAgent', '')
+              print(report.get('requestedUrl'), host)
+              assert 'Chrome/' + major + '.' in host, host
+          print('Verified browser major in', len(reports), 'Lighthouse report snapshots')
+          PYCODE
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-${{ matrix.browser }}-shard-${{ matrix.shard }}-repeat-${{ matrix.repeat }}
+          include-hidden-files: true
+          path: |
+            evidence
+            .lighthouseci
+            ../lhci-puppeteer-video
