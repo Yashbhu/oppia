@@ -161,7 +161,7 @@
     <div class="donation-box-container">
       <div class="donation-box">
         <div class="donation-box-iframe">
-          <button *ngIf="!showInlineDonationBox" type="button" class="btn btn-success" (click)="showInlineDonationBox = true">
+          <button *ngIf="!showInlineDonationBox" type="button" class="btn btn-success e2e-test-show-inline-donation-box" (click)="showInlineDonationBox = true">
             {{ 'I18N_DONATE_PAGE_BREADCRUMB' | translate }}
           </button>
           <donation-box *ngIf="showInlineDonationBox"></donation-box>

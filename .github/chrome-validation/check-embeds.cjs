@@ -8,9 +8,9 @@ async function main() {
   });
   try {
     for (const [route, width, button, origin, frame] of [
-      ['donate', 1440, '.donation-box-iframe button', 'https://donorbox.org', '.donation-box-iframe iframe'],
+      ['donate', 1440, '.e2e-test-show-inline-donation-box', 'https://donorbox.org', '.donation-box-iframe iframe'],
       ['donate', 412, '.donate-modal-button', 'https://donorbox.org', '.donation-box-modal iframe'],
-      ['partnerships', 1440, '.oppia-partners-video button', 'https://www.youtube.com', '.oppia-partners-video iframe'],
+      ['partnerships', 1440, '.e2e-test-show-partnership-video', 'https://www.youtube.com', '.oppia-partners-video iframe'],
     ]) {
       const context = await browser.createIncognitoBrowserContext();
       const page = await context.newPage();

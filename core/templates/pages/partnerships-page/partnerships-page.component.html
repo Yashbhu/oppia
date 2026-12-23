@@ -93,7 +93,7 @@
   </div>
 
   <div class="oppia-partners-video">
-    <button *ngIf="!showVideo" type="button" class="btn btn-success" (click)="showVideo = true">
+    <button *ngIf="!showVideo" type="button" class="btn btn-success e2e-test-show-partnership-video" (click)="showVideo = true">
       {{ 'I18N_DONATE_PAGE_WATCH_VIDEO_BUTTON_TEXT' | translate }}
     </button>
     <iframe *ngIf="showVideo" title="{{ 'I18N_DONATE_PAGE_WATCH_VIDEO_BUTTON_TEXT' | translate }}" class="oppia-partners-video-iframe e2e-test-partnership-youtube-video-iframe"

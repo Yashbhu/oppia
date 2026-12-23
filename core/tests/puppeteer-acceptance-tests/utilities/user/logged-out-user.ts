@@ -7266,12 +7266,14 @@ export class LoggedOutUser extends BaseUser {
   }
 
   /**
-   * Checks if YouTube video IFrame has Youtube URL and Video ID.
+   * Opens the partnership video and checks its YouTube URL and video ID.
    * @param videoID - The expected video ID to be found in the YouTube video URL.
    */
   async expectYouTubeVideoInPartnershipWithVideoID(
     videoID: string
   ): Promise<void> {
+    await this.clickOnElementWithSelector('.e2e-test-show-partnership-video');
+    await this.expectElementToBeVisible(partnershipYoutubeVideoIFrameSelector);
     const videoBaseURI = await this.page.$eval(
       partnershipYoutubeVideoIFrameSelector,
       el => (el as HTMLIFrameElement).src
