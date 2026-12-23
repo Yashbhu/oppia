@@ -116,7 +116,7 @@ jobs:
             .lighthouseci
             /home/runner/work/oppia/lhci-puppeteer-video
   trace:
-    if: github.repository == 'Yashbhu/oppia' && (inputs.trace_admin || github.event_name == 'push')
+    if: github.repository == 'Yashbhu/oppia' && inputs.trace_admin
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     steps:
