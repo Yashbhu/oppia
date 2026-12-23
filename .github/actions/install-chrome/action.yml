@@ -8,6 +8,8 @@ runs:
       name: Install Chrome (retries on error)
       uses: nick-fields/retry@v3
       env:
+        # This must be one of the versions with a linux64 Chrome download listed at
+        # https://github.com/GoogleChromeLabs/chrome-for-testing#json-api-endpoints
         CHROME_VERSION: "159.0.8154.112"
       with:
         max_attempts: 3
