@@ -1,7 +1,7 @@
 name: Chrome controlled comparison
 on:
   push:
-    branches: [experiment/chrome-embeds-24128]
+    branches: [experiment/chrome-embeds-24128, experiment/chrome-signup-24128]
   workflow_dispatch:
     inputs:
       trace_admin:
@@ -17,14 +17,14 @@ permissions:
   contents: read
 jobs:
   lighthouse:
-    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'workflow_dispatch' && !inputs.trace_admin
+    if: github.repository == 'Yashbhu/oppia' && (github.ref_name == 'experiment/chrome-signup-24128' || (github.event_name == 'workflow_dispatch' && !inputs.trace_admin))
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 10
       matrix:
-        shard: ${{ fromJSON(inputs.shards || '[1]') }}
+        shard: ${{ fromJSON(github.ref_name == 'experiment/chrome-signup-24128' && '[3]' || inputs.shards || '[1]') }}
         browser: [original, modified]
         repeat: [1, 2]
     steps:
@@ -78,12 +78,15 @@ jobs:
         timeout-minutes: 60
         env:
           SHARD: ${{ matrix.shard }}
+          SIGNUP_ONLY: ${{ github.ref_name == 'experiment/chrome-signup-24128' }}
         run: |
           set -euo pipefail
           python -u .chrome-experiment/.github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
           observer=$!
           trap 'kill "$observer" 2>/dev/null || true' EXIT
-          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+          args=(--skip_build --record_screen --shard "$SHARD")
+          if [[ "$SIGNUP_ONLY" == true ]]; then args+=(--pages signup); fi
+          python -m scripts.run_lighthouse_tests "${args[@]}" 2>&1 | tee evidence/lighthouse.log
       - name: Verify Lighthouse browser identity from reports
         if: always()
         env:
@@ -103,6 +106,11 @@ jobs:
               host = report.get('environment', {}).get('hostUserAgent', '')
               print(report.get('requestedUrl'), host)
               assert 'Chrome/' + major + '.' in host, host
+              if report.get('requestedUrl', '').endswith('/signup'):
+                  audit = report.get('audits', {}).get('errors-in-console', {})
+                  print(report['configSettings']['formFactor'], 'console audit:',
+                        json.dumps({'score': audit.get('score'),
+                                    'items': audit.get('details', {}).get('items', [])}))
           print('Verified browser major in', len(reports), 'Lighthouse report snapshots')
           PYCODE
       - name: Upload evidence even on failure
@@ -190,7 +198,7 @@ jobs:
           path: evidence
           retention-days: 3
   embed-check:
-    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push'
+    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push' && github.ref_name == 'experiment/chrome-embeds-24128'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -221,7 +229,7 @@ jobs:
           path: .lighthouseci/
           include-hidden-files: true
   embed-acceptance:
-    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push'
+    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push' && github.ref_name == 'experiment/chrome-embeds-24128'
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
