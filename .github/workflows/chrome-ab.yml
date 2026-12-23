@@ -1,5 +1,7 @@
 name: Chrome controlled comparison
 on:
+  push:
+    branches: [experiment/chrome-embeds-24128]
   workflow_dispatch:
     inputs:
       trace_admin:
@@ -15,14 +17,14 @@ permissions:
   contents: read
 jobs:
   lighthouse:
-    if: github.repository == 'Yashbhu/oppia' && !inputs.trace_admin
+    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'workflow_dispatch' && !inputs.trace_admin
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 10
       matrix:
-        shard: ${{ fromJSON(inputs.shards) }}
+        shard: ${{ fromJSON(inputs.shards || '[1]') }}
         browser: [original, modified]
         repeat: [1, 2]
     steps:
@@ -114,7 +116,7 @@ jobs:
             .lighthouseci
             /home/runner/work/oppia/lhci-puppeteer-video
   trace:
-    if: github.repository == 'Yashbhu/oppia' && inputs.trace_admin
+    if: github.repository == 'Yashbhu/oppia' && (inputs.trace_admin || github.event_name == 'push')
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     steps:
@@ -172,3 +174,21 @@ jobs:
           name: paired-admin-traces
           path: evidence
           retention-days: 3
+  embed-check:
+    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+        with:
+          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+      - uses: ./.github/actions/generate-build-files
+      - uses: ./.github/actions/install-chrome
+      - name: Audit both embeds on Chrome 159
+        run: python -m scripts.run_lighthouse_tests --skip_build --shard 1 --pages donate,partnerships
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: embed-reports
+          path: .lighthouseci/
+          include-hidden-files: true
