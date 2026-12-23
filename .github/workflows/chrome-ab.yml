@@ -1,51 +1,87 @@
 name: Chrome controlled comparison
 on:
   push:
-    branches: [experiment/chrome-full-24128]
+    branches: [experiment/chrome-terms-profile-24128]
 permissions:
   contents: read
 jobs:
-  lighthouse:
+  trace:
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 100
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9595ea85a70836ed0f081552dba9bb28a1fbc835
+          ref: add57f5840619e2c75206b0f1cd7c8906f848122
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
-          sparse-checkout: .github/chrome-validation
-          path: .chrome-experiment
+          ref: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+          sparse-checkout: .github/actions/install-chrome
+          path: .chrome-baseline
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
         with:
           merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - uses: ./.github/actions/generate-build-files
-      - uses: ./.github/actions/install-chrome
-      - name: Run Lighthouse shard and record reports
-        timeout-minutes: 60
-        env:
-          SHARD: ${{ matrix.shard }}
+      - name: Build once with hidden script maps for trace attribution
         run: |
-          set -euo pipefail
-          mkdir -p evidence
-          git rev-parse HEAD | tee evidence/commit.txt
-          google-chrome --version | tee evidence/browser.txt
-          python -u .chrome-experiment/.github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
-          observer=$!
-          trap 'kill "$observer" 2>/dev/null || true' EXIT
-          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+          python - <<'PYMAP'
+          import json
+          from pathlib import Path
+          path = Path('angular.json')
+          config = json.loads(path.read_text())
+          for project in config['projects'].values():
+              prod = project.get('architect', {}).get('build', {}).get('configurations', {}).get('production')
+              if prod is not None:
+                  prod['sourceMap'] = {'scripts': True, 'styles': False, 'hidden': True}
+          path.write_text(json.dumps(config))
+          PYMAP
+          python -m scripts.build --prod_env
+          mkdir -p evidence/maps
+          cp build/*.js.map evidence/maps/
+      - name: Enable Lighthouse trace output for both browsers
+        run: |
+          for config in .lighthouserc.js .lighthouserc-desktop.js; do
+            cat >> "$config" <<'JS'
+          module.exports.ci.collect.settings.saveAssets = true;
+          module.exports.ci.collect.settings.additionalTraceCategories = [
+            'disabled-by-default-v8.cpu_profiler',
+          ];
+          JS
+          done
+      - uses: ./.chrome-baseline/.github/actions/install-chrome
+      - name: Capture Chrome 102 Terms and Contact trace
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p evidence/102
+          google-chrome --version | tee evidence/102/version.txt
+          result=0
+          python -m scripts.run_lighthouse_tests --skip_build --pages terms,contact --shard 1 > evidence/102/lhci.log 2>&1 || result=$?
+          echo "$result" > evidence/102/audit-exit.txt
+          shopt -s nullglob
+          traces=(*.trace.json)
+          if (( ${#traces[@]} == 0 )); then tail -60 evidence/102/lhci.log; exit 1; fi
+          mv -- "${traces[@]}" evidence/102/
+          rm -f -- *.devtoolslog.json
+          if test -d .lighthouseci; then mv .lighthouseci evidence/102/reports; fi
+      - uses: ./.github/actions/install-chrome
+      - name: Capture Chrome 159 Terms and Contact trace
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p evidence/159
+          google-chrome --version | tee evidence/159/version.txt
+          result=0
+          python -m scripts.run_lighthouse_tests --skip_build --pages terms,contact --shard 1 > evidence/159/lhci.log 2>&1 || result=$?
+          echo "$result" > evidence/159/audit-exit.txt
+          shopt -s nullglob
+          traces=(*.trace.json)
+          if (( ${#traces[@]} == 0 )); then tail -60 evidence/159/lhci.log; exit 1; fi
+          mv -- "${traces[@]}" evidence/159/
+          rm -f -- *.devtoolslog.json
+          if test -d .lighthouseci; then mv .lighthouseci evidence/159/reports; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chrome-159-shard-${{ matrix.shard }}
-          path: |
-            evidence
-            .lighthouseci
-            /home/runner/work/oppia/lhci-puppeteer-video
-          include-hidden-files: true
+          name: paired-terms-contact-traces
+          path: evidence
+          retention-days: 7
