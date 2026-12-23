@@ -1,259 +1,51 @@
 name: Chrome controlled comparison
 on:
   push:
-    branches: [experiment/chrome-embeds-24128, experiment/chrome-signup-24128]
-  workflow_dispatch:
-    inputs:
-      trace_admin:
-        description: 'Capture paired admin traces on one runner'
-        type: boolean
-        default: false
-      shards:
-        description: 'JSON list of Lighthouse shard numbers to compare'
-        required: true
-        default: '[1,2,3,4,5]'
-        type: string
+    branches: [experiment/chrome-full-24128]
 permissions:
   contents: read
 jobs:
   lighthouse:
-    if: github.repository == 'Yashbhu/oppia' && (github.ref_name == 'experiment/chrome-signup-24128' || (github.event_name == 'workflow_dispatch' && !inputs.trace_admin))
+    if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      max-parallel: 10
       matrix:
-        shard: ${{ fromJSON(github.ref_name == 'experiment/chrome-signup-24128' && '[3]' || inputs.shards || '[1]') }}
-        browser: [original, modified]
-        repeat: [1, 2]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+          ref: 9595ea85a70836ed0f081552dba9bb28a1fbc835
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          sparse-checkout: .github/chrome-validation
           path: .chrome-experiment
-      - name: Apply the public favicon fix to both signup comparisons
-        if: github.ref_name == 'experiment/chrome-signup-24128'
-        run: cp .chrome-experiment/core/controllers/resources{,_test}.py core/controllers/
-      - name: Record environment and source
-        run: |
-          mkdir -p evidence
-          { uname -a; cat /etc/os-release; echo "$ImageOS $ImageVersion"; git rev-parse HEAD; sha256sum .github/actions/install-chrome/action.yml .chrome-experiment/.github/actions/install-chrome/action.yml; } | tee evidence/environment.log
-          git diff --no-index .github/actions/install-chrome/action.yml .chrome-experiment/.github/actions/install-chrome/action.yml > evidence/installer.diff || test "$?" = 1
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
         with:
           merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - name: Check the favicon redirect for unfinished signup
-        if: github.ref_name == 'experiment/chrome-signup-24128' && matrix.browser == 'modified' && matrix.repeat == 1
-        run: python -m scripts.run_backend_tests --skip_install --test_targets=core.controllers.resources_test
       - uses: ./.github/actions/generate-build-files
-      - name: Original installer
-        if: matrix.browser == 'original'
-        uses: ./.github/actions/install-chrome
-      - name: Modified installer
-        if: matrix.browser == 'modified'
-        uses: ./.chrome-experiment/.github/actions/install-chrome
-      - name: Verify browser and resolver
-        env:
-          ARM: ${{ matrix.browser }}
-        run: |
-          set -euo pipefail
-          python - <<'PY' | tee evidence/browser.log
-          import os, subprocess
-          from scripts import common
-          common.setup_chrome_bin_env_variable()
-          selected = os.environ['CHROME_BIN']
-          print('Resolver:', selected, flush=True)
-          assert selected == '/usr/bin/google-chrome', selected
-          version = subprocess.check_output([selected, '--version'], text=True).strip()
-          print(version, flush=True)
-          expected = '102.0.5005.61' if os.environ['ARM'] == 'original' else '159.0.8154.112'
-          assert version.split()[-1] == expected, version
-          binary = '/opt/google/chrome/chrome' if os.environ['ARM'] == 'original' else '/opt/google/chrome-for-testing/159.0.8154.112/chrome'
-          result = subprocess.run(['ldd', binary], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-          print(result.stdout, flush=True)
-          assert result.returncode == 0 and 'not found' not in result.stdout
-          dom = subprocess.check_output([selected, '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--dump-dom', 'data:text/html,<p>oppia-browser-probe</p>'], text=True, timeout=60)
-          print(dom, flush=True)
-          assert 'oppia-browser-probe' in dom
-          PY
-      - name: Run unchanged Lighthouse shard and preserve evidence
+      - uses: ./.github/actions/install-chrome
+      - name: Run Lighthouse shard and record reports
         timeout-minutes: 60
         env:
           SHARD: ${{ matrix.shard }}
-          SIGNUP_ONLY: ${{ github.ref_name == 'experiment/chrome-signup-24128' }}
         run: |
           set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD | tee evidence/commit.txt
+          google-chrome --version | tee evidence/browser.txt
           python -u .chrome-experiment/.github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
           observer=$!
           trap 'kill "$observer" 2>/dev/null || true' EXIT
-          args=(--skip_build --record_screen --shard "$SHARD")
-          if [[ "$SIGNUP_ONLY" == true ]]; then args+=(--pages signup); fi
-          python -m scripts.run_lighthouse_tests "${args[@]}" 2>&1 | tee evidence/lighthouse.log
-      - name: Verify Lighthouse browser identity from reports
+          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+      - uses: actions/upload-artifact@v4
         if: always()
-        env:
-          ARM: ${{ matrix.browser }}
-        run: |
-          python - <<'PYCODE' | tee evidence/lighthouse-browser.log
-          import json, os
-          from pathlib import Path
-          major = '102' if os.environ['ARM'] == 'original' else '159'
-          reports = []
-          for path in Path('evidence/reports').glob('*.json'):
-              report = json.loads(path.read_text())
-              if isinstance(report, dict) and 'lighthouseVersion' in report:
-                  reports.append(report)
-          assert reports, 'No Lighthouse reports: browser use remains unverified'
-          for report in reports:
-              host = report.get('environment', {}).get('hostUserAgent', '')
-              print(report.get('requestedUrl'), host)
-              assert 'Chrome/' + major + '.' in host, host
-              if report.get('requestedUrl', '').endswith('/signup'):
-                  audit = report.get('audits', {}).get('errors-in-console', {})
-                  print(report['configSettings']['formFactor'], 'console audit:',
-                        json.dumps({'score': audit.get('score'),
-                                    'items': audit.get('details', {}).get('items', [])}))
-          print('Verified browser major in', len(reports), 'Lighthouse report snapshots')
-          PYCODE
-      - name: Upload evidence even on failure
-        if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: chrome-${{ matrix.browser }}-shard-${{ matrix.shard }}-repeat-${{ matrix.repeat }}
-          include-hidden-files: true
+          name: chrome-159-shard-${{ matrix.shard }}
           path: |
             evidence
             .lighthouseci
             /home/runner/work/oppia/lhci-puppeteer-video
-  trace:
-    if: github.repository == 'Yashbhu/oppia' && inputs.trace_admin
-    runs-on: ubuntu-22.04
-    timeout-minutes: 100
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          path: .chrome-experiment
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-        with:
-          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - name: Build once with hidden script maps for trace attribution
-        run: |
-          python - <<'PYMAP'
-          import json
-          from pathlib import Path
-          path = Path('angular.json')
-          config = json.loads(path.read_text())
-          for project in config['projects'].values():
-              prod = project.get('architect', {}).get('build', {}).get('configurations', {}).get('production')
-              if prod is not None:
-                  prod['sourceMap'] = {'scripts': True, 'styles': False, 'hidden': True}
-          path.write_text(json.dumps(config))
-          PYMAP
-          python -m scripts.build --prod_env
-          mkdir -p evidence/maps
-          cp build/{2638,4235,main}.*.js.map evidence/maps/ || cp build/*.js.map evidence/maps/
-      - name: Enable Lighthouse trace output for both browsers
-        run: |
-          for config in .lighthouserc.js .lighthouserc-desktop.js; do
-            echo 'module.exports.ci.collect.settings.saveAssets = true;' >> "$config"
-          done
-      - uses: ./.github/actions/install-chrome
-      - name: Capture Chrome 102 admin trace
-        shell: bash
-        run: |
-          set -uo pipefail
-          mkdir -p evidence/102
-          google-chrome --version | tee evidence/102/version.txt
-          result=0
-          python -m scripts.run_lighthouse_tests --skip_build --pages admin --shard 2 > evidence/102/lhci.log 2>&1 || result=$?
-          echo "$result" > evidence/102/audit-exit.txt
-          shopt -s nullglob
-          traces=(*.trace.json)
-          if (( ${#traces[@]} == 0 )); then tail -60 evidence/102/lhci.log; exit 1; fi
-          mv -- "${traces[@]}" evidence/102/
-          rm -f -- *.devtoolslog.json
-          if test -d .lighthouseci; then mv .lighthouseci evidence/102/reports; fi
-      - uses: ./.chrome-experiment/.github/actions/install-chrome
-      - name: Capture Chrome 159 admin trace
-        shell: bash
-        run: |
-          set -uo pipefail
-          mkdir -p evidence/159
-          google-chrome --version | tee evidence/159/version.txt
-          result=0
-          python -m scripts.run_lighthouse_tests --skip_build --pages admin --shard 2 > evidence/159/lhci.log 2>&1 || result=$?
-          echo "$result" > evidence/159/audit-exit.txt
-          shopt -s nullglob
-          traces=(*.trace.json)
-          if (( ${#traces[@]} == 0 )); then tail -60 evidence/159/lhci.log; exit 1; fi
-          mv -- "${traces[@]}" evidence/159/
-          rm -f -- *.devtoolslog.json
-          if test -d .lighthouseci; then mv .lighthouseci evidence/159/reports; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: paired-admin-traces
-          path: evidence
-          retention-days: 3
-  embed-check:
-    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push' && github.ref_name == 'experiment/chrome-embeds-24128'
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-        with:
-          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - uses: ./.github/actions/generate-build-files
-      - uses: ./.github/actions/install-chrome
-      - name: Audit both embeds on Chrome 159
-        run: |
-          python - <<'PYCHECK'
-          import subprocess
-          from unittest.mock import patch
-          from scripts import common, run_lighthouse_tests as runner
-          audit = runner.run_lighthouse_checks
-          def verify():
-              try:
-                  audit()
-              finally:
-                  subprocess.run([common.NODE_BIN_PATH, '.github/chrome-validation/check-embeds.cjs'], check=True)
-          with patch.object(runner, 'run_lighthouse_checks', verify):
-              runner.main(['--skip_build', '--shard', '1', '--pages', 'donate,partnerships'])
-          PYCHECK
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: embed-reports
-          path: .lighthouseci/
           include-hidden-files: true
-  embed-acceptance:
-    if: github.repository == 'Yashbhu/oppia' && github.event_name == 'push' && github.ref_name == 'experiment/chrome-embeds-24128'
-    runs-on: ubuntu-22.04
-    strategy:
-      fail-fast: false
-      matrix:
-        suite:
-          - interested-donor/make-a-donation
-          - interested-partner-organization/submit-a-partnership-application
-        viewport: [desktop, mobile]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-        with:
-          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - uses: ./.github/actions/generate-build-files
-      - uses: ./.github/actions/install-chrome
-      - uses: ./.github/actions/run-a-specific-acceptance-test
-        with:
-          test-suite: ${{ matrix.suite }}
-          viewport-type: ${{ matrix.viewport }}
-          enable-screen-recording: false
-          modified-suite-name-for-uploads: embed-acceptance-${{ strategy.job-index }}
