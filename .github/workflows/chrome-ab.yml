@@ -130,7 +130,22 @@ jobs:
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
         with:
           merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - uses: ./.github/actions/generate-build-files
+      - name: Build once with hidden script maps for trace attribution
+        run: |
+          python - <<'PYMAP'
+          import json
+          from pathlib import Path
+          path = Path('angular.json')
+          config = json.loads(path.read_text())
+          for project in config['projects'].values():
+              prod = project.get('architect', {}).get('build', {}).get('configurations', {}).get('production')
+              if prod is not None:
+                  prod['sourceMap'] = {'scripts': True, 'styles': False, 'hidden': True}
+          path.write_text(json.dumps(config))
+          PYMAP
+          python -m scripts.build --prod_env
+          mkdir -p evidence/maps
+          cp build/{2638,4235,main}.*.js.map evidence/maps/ || cp build/*.js.map evidence/maps/
       - name: Enable Lighthouse trace output for both browsers
         run: |
           for config in .lighthouserc.js .lighthouserc-desktop.js; do
@@ -185,7 +200,20 @@ jobs:
       - uses: ./.github/actions/generate-build-files
       - uses: ./.github/actions/install-chrome
       - name: Audit both embeds on Chrome 159
-        run: python -m scripts.run_lighthouse_tests --skip_build --shard 1 --pages donate,partnerships
+        run: |
+          python - <<'PYCHECK'
+          import subprocess
+          from unittest.mock import patch
+          from scripts import common, run_lighthouse_tests as runner
+          audit = runner.run_lighthouse_checks
+          def verify():
+              try:
+                  audit()
+              finally:
+                  subprocess.run([common.NODE_BIN_PATH, '.github/chrome-validation/check-embeds.cjs'], check=True)
+          with patch.object(runner, 'run_lighthouse_checks', verify):
+              runner.main(['--skip_build', '--shard', '1', '--pages', 'donate,partnerships'])
+          PYCHECK
       - uses: actions/upload-artifact@v4
         if: always()
         with:
