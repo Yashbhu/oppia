@@ -4206,16 +4206,25 @@ export class LoggedOutUser extends BaseUser {
   }
 
   /**
-   * Checks that the DonorBox iframe is visible on the Donate page.
-   * Only its visibility is tested, since the DonorBox is a third-party
-   * service.
+   * Opens the donation form if needed and verifies that its iframe loads.
    */
   async isDonorBoxVisbleOnDonatePage(): Promise<void> {
-    await this.expectElementToBeAttachedInDOM(donorBoxIframe);
-
-    if (!this.isViewportAtMobileWidth()) {
-      await this.expectElementToBeVisible(donorBoxIframe);
-      await this.waitForDonorBoxFrameToLoad();
+    const isMobile = this.isViewportAtMobileWidth();
+    const iframe = isMobile
+      ? `.donation-box-modal ${donorBoxIframe}`
+      : donorBoxIframe;
+    if (!(await this.page.locator(iframe).isVisible())) {
+      await this.clickOnElementWithSelector(
+        isMobile ? '.donate-modal-button' : '.e2e-test-show-inline-donation-box'
+      );
+    }
+    await this.expectElementToBeVisible(iframe);
+    await this.waitForDonorBoxFrameToLoad();
+    if (isMobile) {
+      await this.clickOnElementWithSelector(
+        '.e2e-test-close-donation-box-modal'
+      );
+      await this.page.locator(iframe).waitFor({state: 'hidden'});
     }
     showMessage('The donor box is visible on the donate page.');
   }

@@ -30,6 +30,7 @@ import {AppConstants} from 'app.constants';
   styleUrls: ['./partnerships-page.component.css'],
 })
 export class PartnershipsPageComponent implements OnInit, OnDestroy {
+  showVideo = false;
   directiveSubscriptions = new Subscription();
   formLink: string = '';
   partnershipsImgUrl: string = '';
