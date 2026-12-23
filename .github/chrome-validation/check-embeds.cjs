@@ -26,6 +26,12 @@ async function main() {
       await page.goto('http://localhost:8181/' + route);
       await page.waitForSelector(button, {visible: true});
       assert(!requests.some(url => url.startsWith(origin + '/')), route);
+      const acknowledge = await page.$('.e2e-test-oppia-cookie-banner-accept-button');
+      if (acknowledge && await acknowledge.boundingBox()) {
+        await acknowledge.click();
+        await page.waitForSelector('.oppia-cookie-banner-container', {hidden: true});
+      }
+      assert(!requests.some(url => url.startsWith(origin + '/')), route);
       const loaded = page.waitForResponse(response =>
         response.url().startsWith(origin + '/embed/') &&
         response.request().resourceType() === 'document' &&
