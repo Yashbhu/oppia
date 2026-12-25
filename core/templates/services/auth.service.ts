@@ -21,7 +21,6 @@ import {AngularFireAuth} from '@angular/fire/compat/auth';
 import {FirebaseOptions} from 'firebase/app';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
-import {md5} from 'hash-wasm';
 
 import {AppConstants} from 'app.constants';
 import {AuthBackendApiService} from 'services/auth-backend-api.service';
@@ -158,6 +157,7 @@ export class AuthService {
     // address instead. This will never be done in production, where the
     // emulator DOES NOT run. Instead, production takes the user to the Google
     // sign-in page, which eventually redirects them back to Oppia.
+    const {md5} = await import('hash-wasm');
     const password = await md5(email);
     try {
       if (this.angularFireAuth !== null) {

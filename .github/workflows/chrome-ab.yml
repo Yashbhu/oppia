@@ -16,14 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: add57f5840619e2c75206b0f1cd7c8906f848122
+          ref: 1861e1ab72b1716c64e4a287e114b83070d7cb7b
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           path: .chrome-experiment
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
-      - name: Compare Terms and Contact before and after reducing startup imports
+      - name: Compare Terms and Contact before and after deferring the emulator-only import
         env:
           ORDER: ${{ matrix.order }}
         run: |
@@ -39,13 +39,7 @@ jobs:
             echo "$status" > "evidence/$arm/exit-code.txt"
             if test -d .lighthouseci; then mv .lighthouseci "evidence/$arm/reports"; fi
           }
-          files=(
-            core/templates/components/oppia-angular-root.component.ts
-            core/templates/pages/terms-page/terms-page.module.ts
-            core/templates/pages/contact-page/contact-page.module.ts
-            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.ts
-            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.html
-          )
+          files=(core/templates/services/auth.service.ts)
           run_optimized() {
             for file in "${files[@]}"; do
               cp ".chrome-experiment/$file" "$file"
@@ -81,6 +75,9 @@ jobs:
           viewport-type: desktop
           enable-screen-recording: false
           modified-suite-name-for-uploads: lazy-ckeditor
+      - name: Run auth service unit tests
+        if: ${{ !cancelled() }}
+        run: python -m scripts.run_frontend_tests --specs_to_run=core/templates/services/auth.service.spec.ts
   lighthouse:
     needs: compare
     if: github.repository == 'Yashbhu/oppia'
@@ -93,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1861e1ab72b1716c64e4a287e114b83070d7cb7b
+          ref: ${{ github.sha }}
       - uses: actions/checkout@v4
         with:
           ref: experiment/chrome-full-24128
