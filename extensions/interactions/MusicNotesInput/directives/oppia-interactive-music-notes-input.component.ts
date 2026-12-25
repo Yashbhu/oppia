@@ -803,8 +803,8 @@ export class MusicNotesInputComponent
         readableNoteName[1] === '#'
           ? 1
           : readableNoteName[1] === 'b'
-            ? -1
-            : null;
+          ? -1
+          : null;
       if (offset === null) {
         throw new Error('Invalid readable note: ' + readableNoteName);
       }
@@ -911,7 +911,9 @@ export class MusicNotesInputComponent
         }
       }
 
-      this.musicPhrasePlayerService.playMusicPhrase(notes);
+      this.musicPhrasePlayerService.playMusicPhrase(notes).catch(() => {
+        this.alertsService.addWarning('Unable to load MIDI audio.');
+      });
     } else {
       this.alertsService.addWarning(
         'MIDI audio is not supported in your browser.'

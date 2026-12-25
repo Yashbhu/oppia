@@ -34,10 +34,22 @@ describe('MusicPhrasePlayerService', () => {
       Player: {
         stop: function () {},
       },
+      loadPlugin: function (options: {onsuccess: () => void}) {
+        options.onsuccess();
+      },
       chordOn: function () {},
       chordOff: function () {},
     };
   });
+
+  it('loads the soundfont only once across playback requests', fakeAsync(() => {
+    const load = spyOn(window.MIDI, 'loadPlugin').and.callThrough();
+    expect(load).not.toHaveBeenCalled();
+    musicPhrasePlayerService.playMusicPhrase([]);
+    musicPhrasePlayerService.playMusicPhrase([]);
+    flush();
+    expect(load).toHaveBeenCalledTimes(1);
+  }));
 
   it('should play music phrases when user clicks play', fakeAsync(() => {
     spyOn(window.MIDI.Player, 'stop').and.stub();

@@ -52,3 +52,6 @@ jobs:
             .lighthouseci
             /home/runner/work/oppia/lhci-puppeteer-video
           include-hidden-files: true
+      - name: Verify music playback and on-demand soundfont loading
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: python -m scripts.run_frontend_tests --specs_to_run=extensions/interactions/MusicNotesInput/directives/music-phrase-player.service.spec.ts
