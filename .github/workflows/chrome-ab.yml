@@ -19,7 +19,7 @@ jobs:
           path: .chrome-experiment
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
-      - name: Compare Terms and Contact before and after lazy editor loading
+      - name: Compare Terms and Contact before and after reducing startup imports
         run: |
           set -euo pipefail
           google-chrome --version
@@ -36,6 +36,8 @@ jobs:
           run_pages baseline
           for file in \
             core/templates/components/oppia-angular-root.component.ts \
+            core/templates/pages/terms-page/terms-page.module.ts \
+            core/templates/pages/contact-page/contact-page.module.ts \
             core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.ts \
             core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.html; do
             cp ".chrome-experiment/$file" "$file"
@@ -45,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chrome-159-ckeditor-comparison
+          name: chrome-159-startup-comparison
           path: evidence
           include-hidden-files: true
   editor-acceptance:

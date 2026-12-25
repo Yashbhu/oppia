@@ -17,7 +17,8 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
 import {ContactPageComponent} from './contact-page.component';
 import {ContactPageRootComponent} from './contact-page-root.component';
 import {CommonModule} from '@angular/common';
@@ -27,7 +28,8 @@ import {CampaignBannerModule} from 'components/campaign-banner/campaign-banner-m
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
     ContactPageRoutingModule,
     CampaignBannerModule,
   ],
