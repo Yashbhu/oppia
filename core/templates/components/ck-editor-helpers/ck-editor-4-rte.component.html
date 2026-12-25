@@ -1,4 +1,4 @@
-<div *ngIf="!configError" [attr.inert]="isLoadingEditor ? '' : null">
+<div *ngIf="!configError" [style.visibility]="isLoadingEditor ? 'hidden' : null">
   <div class="d-flex flex-column-reverse">
     <span class="oppia-cke-offline-warning" *ngIf="!connectedToInternet">* Tools with dark background can not be used when offline.</span>
   </div>
