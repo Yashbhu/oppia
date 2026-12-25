@@ -29,7 +29,6 @@ import {I18nLanguageCodeService} from 'services/i18n-language-code.service';
 import {Injector, NO_ERRORS_SCHEMA} from '@angular/core';
 import {PageContextService} from 'services/page-context.service';
 import {RichTextComponentsModule} from '../../../extensions/rich_text_components/rich-text-components.module';
-import {CkEditorInitializerService} from './ck-editor-helpers/ck-editor-4-widgets.initializer';
 import {MetaTagCustomizationService} from 'services/contextual/meta-tag-customization.service';
 import {DocumentAttributeCustomizationService} from 'services/contextual/document-attribute-customization.service';
 import {WindowRef} from 'services/contextual/window-ref.service';
@@ -118,9 +117,6 @@ describe('OppiaAngularRootComponent', function () {
   });
 
   it('should emit once ngAfterViewInit is called', () => {
-    spyOn(CkEditorInitializerService, 'ckEditorInitializer').and.callFake(
-      () => {}
-    );
     component.ngOnInit();
     component.ngAfterViewInit();
     TestBed.inject(I18nLanguageCodeService).setI18nLanguageCode('en');

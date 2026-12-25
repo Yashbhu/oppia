@@ -42,6 +42,7 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  NgZone,
   OnChanges,
   OnDestroy,
   Output,
@@ -53,11 +54,13 @@ import {
 import {AppConstants} from 'app.constants';
 import {OppiaAngularRootComponent} from 'components/oppia-angular-root.component';
 import {ExternalRteSaveService} from 'services/external-rte-save.service';
+import {HtmlEscaperService} from 'services/html-escaper.service';
 import {PageContextService} from 'services/page-context.service';
 import {CkEditorCopyContentService} from './ck-editor-copy-content.service';
 import {InternetConnectivityService} from 'services/internet-connectivity.service';
 import {Subscription} from 'rxjs';
 import {
+  CkEditorInitializerService,
   RteHelperService,
   RteComponentSpecs,
 } from './ck-editor-4-widgets.initializer';
@@ -102,6 +105,7 @@ export class CkEditor4RteComponent
   // A RegExp for matching rich text components.
   componentRe = /(<(oppia-noninteractive-(.+?))\b[^>]*>)[\s\S]*?<\/\2>/g;
 
+  isLoadingEditor = true;
   configError: string | null = null;
   pasteError: string | null = null;
   pendingPasteData: string | null = null;
@@ -113,6 +117,8 @@ export class CkEditor4RteComponent
   constructor(
     private ckEditorCopyContentService: CkEditorCopyContentService,
     private pageContextService: PageContextService,
+    private htmlEscaperService: HtmlEscaperService,
+    private ngZone: NgZone,
     private elementRef: ElementRef,
     private externalRteSaveService: ExternalRteSaveService,
     private internetConnectivityService: InternetConnectivityService,
@@ -577,10 +583,36 @@ export class CkEditor4RteComponent
     return result;
   }
 
-  ngAfterViewInit(): void {
+  async ngAfterViewInit(): Promise<void> {
     if (this.configError) {
       return;
     }
+
+    // Load the editor only on pages that render an editable rich-text field.
+    try {
+      await import('third-party-imports/ckeditor.import');
+    } catch (error) {
+      if (!this.subscriptions.closed) {
+        this.configError = 'Unable to load the rich-text editor.';
+        console.error(error);
+      }
+      return;
+    }
+    if (this.subscriptions.closed) {
+      return;
+    }
+
+    CkEditorInitializerService.ckEditorInitializer(
+      this.rteHelperService,
+      this.htmlEscaperService,
+      this.pageContextService,
+      this.ngZone
+    );
+    this.initializeEditor();
+    this.isLoadingEditor = false;
+  }
+
+  private initializeEditor(): void {
     const {names, icons, componentsThatRequireInternet} =
       this.getEnabledComponents();
     this.componentsThatRequireInternet = componentsThatRequireInternet;
