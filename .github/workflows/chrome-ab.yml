@@ -23,7 +23,7 @@ jobs:
           path: .chrome-experiment
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
-      - name: Compare Terms and Contact before and after deferring the emulator-only import
+      - name: Compare Terms and Contact before and after deferring the GIF decoder
         env:
           ORDER: ${{ matrix.order }}
         run: |
@@ -39,7 +39,7 @@ jobs:
             echo "$status" > "evidence/$arm/exit-code.txt"
             if test -d .lighthouseci; then mv .lighthouseci "evidence/$arm/reports"; fi
           }
-          files=(core/templates/services/auth.service.ts)
+          files=(core/templates/third-party-imports/gif-frames.import.ts)
           run_optimized() {
             for file in "${files[@]}"; do
               cp ".chrome-experiment/$file" "$file"
@@ -75,11 +75,11 @@ jobs:
           viewport-type: desktop
           enable-screen-recording: false
           modified-suite-name-for-uploads: lazy-ckeditor
-      - name: Run auth service unit tests
+      - name: Test real GIF decoding and the image editor
         if: ${{ !cancelled() }}
-        run: python -m scripts.run_frontend_tests --specs_to_run=core/templates/services/auth.service.spec.ts
+        run: python -m scripts.run_frontend_tests --specs_to_run=core/templates/third-party-imports/gif-frames.import.spec.ts,extensions/objects/templates/image-editor.component.spec.ts
   lighthouse:
-    needs: compare
+    needs: [compare, editor-acceptance]
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 100
