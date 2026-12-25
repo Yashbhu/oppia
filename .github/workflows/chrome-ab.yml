@@ -1,0 +1,69 @@
+name: Chrome controlled comparison
+on:
+  push:
+    branches: [experiment/chrome-launch-24128]
+permissions:
+  contents: read
+jobs:
+  launch:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [existing, default]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment/chrome-full-24128
+          sparse-checkout: .github/chrome-validation
+          path: .chrome-experiment
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Build once for both launch configurations
+        run: |
+          mkdir evidence
+          lscpu > evidence/cpu.txt
+          google-chrome --version | tee evidence/browser.txt
+          python -m scripts.build --prod_env
+          test -s build/oppia-root.mainpage.html
+          sha256sum build/*.js > evidence/bundles.txt
+      - name: Compare Chrome 159 launch configurations
+        env:
+          FIRST: ${{ matrix.first }}
+        run: |
+          set -euo pipefail
+          measure() {
+            local arm=$1 out="evidence/$1" status=0
+            mkdir "$out"
+            git restore -- .lighthouserc-base.js
+            if [[ "$arm" == default ]]; then
+              sed -i "s/'--disable-gpu', //g" .lighthouserc-base.js
+            fi
+            git diff -- .lighthouserc-base.js > "$out/change.diff"
+            sha256sum --quiet -c evidence/bundles.txt
+            python -u .chrome-experiment/.github/chrome-validation/observe.py > "$out/observer.log" 2>&1 &
+            observer=$!
+            python -m scripts.run_lighthouse_tests --skip_build --shard 1 --pages terms,contact,license,privacy-policy 2>&1 | tee "$out/lighthouse.log" || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            if test -d evidence/reports; then mv evidence/reports "$out/reports"; fi
+            if test -d .lighthouseci; then mv .lighthouseci "$out/final"; fi
+            echo "$status" > "$out/exit.txt"
+          }
+          if [[ "$FIRST" == existing ]]; then
+            measure existing
+            measure default
+          else
+            measure default
+            measure existing
+          fi
+          test "$(cat evidence/default/exit.txt)" = 0
+          test "$(cat evidence/existing/exit.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-${{ matrix.first }}-first
+          path: evidence
