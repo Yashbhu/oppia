@@ -280,7 +280,8 @@ describe('Base Content Component', () => {
 
   it('should show the cookie banner if there is no cookie set', () => {
     spyOn(cookieService, 'get').and.returnValue('');
-    expect(componentInstance.hasAcknowledgedCookies()).toBe(false);
+    componentInstance.refreshCookieAcknowledgement();
+    expect(componentInstance.cookiesAcknowledged).toBe(false);
   });
 
   it(
@@ -290,7 +291,8 @@ describe('Base Content Component', () => {
       spyOn(cookieService, 'get').and.returnValue(
         String(AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS - 100000)
       );
-      expect(componentInstance.hasAcknowledgedCookies()).toBe(false);
+      componentInstance.refreshCookieAcknowledgement();
+      expect(componentInstance.cookiesAcknowledged).toBe(false);
     }
   );
 
@@ -298,7 +300,21 @@ describe('Base Content Component', () => {
     spyOn(cookieService, 'get').and.returnValue(
       String(AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS + 100000)
     );
-    expect(componentInstance.hasAcknowledgedCookies()).toBe(true);
+    componentInstance.refreshCookieAcknowledgement();
+    expect(componentInstance.cookiesAcknowledged).toBe(true);
+  });
+
+  it('should read acknowledgement once across repeated template checks', () => {
+    const readCookie = spyOn(cookieService, 'get').and.returnValue('');
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(
+      readCookie.calls
+        .allArgs()
+        .filter(
+          ([key]) => key === componentInstance.COOKIE_NAME_COOKIES_ACKNOWLEDGED
+        ).length
+    ).toBe(1);
   });
 
   it('should be able to acknowledge cookies', fakeAsync(() => {

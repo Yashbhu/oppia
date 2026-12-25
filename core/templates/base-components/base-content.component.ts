@@ -16,7 +16,12 @@
  * @fileoverview Component for the Base Transclusion Component.
  */
 
-import {ChangeDetectorRef, Component, Directive} from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Directive,
+  HostListener,
+} from '@angular/core';
 import {AppConstants} from 'app.constants';
 import {CookieService} from 'ngx-cookie';
 import {Subscription} from 'rxjs';
@@ -46,6 +51,7 @@ export class BaseContentComponent {
   ONE_YEAR_IN_MSECS = 31536000000;
   directiveSubscriptions = new Subscription();
   isRtl: boolean = false;
+  cookiesAcknowledged = false;
 
   constructor(
     private windowRef: WindowRef,
@@ -64,6 +70,7 @@ export class BaseContentComponent {
   ) {}
 
   ngOnInit(): void {
+    this.refreshCookieAcknowledgement();
     /**
      * Scroll to the top of the page while navigating
      * through the static pages.
@@ -167,14 +174,16 @@ export class BaseContentComponent {
     mainContentElement.focus();
   }
 
-  hasAcknowledgedCookies(): boolean {
-    let cookieSetDateMsecs = this.cookieService.get(
+  // Reading document.cookie is synchronous, so keep it out of the template.
+  @HostListener('window:focus')
+  refreshCookieAcknowledgement(): void {
+    const cookieSetDateMsecs = this.cookieService.get(
       this.COOKIE_NAME_COOKIES_ACKNOWLEDGED
     );
-    return (
+    this.cookiesAcknowledged =
       !!cookieSetDateMsecs &&
-      Number(cookieSetDateMsecs) > AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS
-    );
+      Number(cookieSetDateMsecs) >
+        AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS;
   }
 
   acknowledgeCookies(): void {
@@ -197,6 +206,7 @@ export class BaseContentComponent {
       String(currentDateInUnixTimeMsecs),
       cookieOptions
     );
+    this.refreshCookieAcknowledgement();
   }
 }
 

@@ -12,14 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: add57f5840619e2c75206b0f1cd7c8906f848122
+          ref: 1861e1ab72b1716c64e4a287e114b83070d7cb7b
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           path: .chrome-experiment
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
-      - name: Compare Terms and Contact before and after reducing startup imports
+      - name: Compare Terms and Contact before and after caching cookie acknowledgement
         run: |
           set -euo pipefail
           google-chrome --version
@@ -35,15 +35,12 @@ jobs:
           }
           run_pages baseline
           for file in \
-            core/templates/components/oppia-angular-root.component.ts \
-            core/templates/pages/terms-page/terms-page.module.ts \
-            core/templates/pages/contact-page/contact-page.module.ts \
-            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.ts \
-            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.html; do
+            core/templates/base-components/base-content.component.ts \
+            core/templates/base-components/base-content.component.html; do
             cp ".chrome-experiment/$file" "$file"
           done
-          run_pages lazy-editor
-          test "$(cat evidence/lazy-editor/exit-code.txt)" = 0
+          run_pages cached-acknowledgement
+          test "$(cat evidence/cached-acknowledgement/exit-code.txt)" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,3 +61,6 @@ jobs:
           viewport-type: desktop
           enable-screen-recording: false
           modified-suite-name-for-uploads: lazy-ckeditor
+      - name: Run cookie banner unit tests
+        if: ${{ !cancelled() }}
+        run: python -m scripts.run_frontend_tests --specs_to_run=core/templates/base-components/base-content.component.spec.ts
