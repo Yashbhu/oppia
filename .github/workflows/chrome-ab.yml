@@ -1,57 +1,78 @@
 name: Chrome controlled comparison
 on:
   push:
-    branches: [experiment/chrome-revalidate-24128]
+    branches: [experiment/chrome-cpu-24128]
 permissions:
   contents: read
 jobs:
-  lighthouse:
+  paired:
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [2, 4]
+        first: [previous, current]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          fetch-depth: 3
       - uses: actions/checkout@v4
         with:
           ref: experiment/chrome-full-24128
           sparse-checkout: .github/chrome-validation
           path: .chrome-experiment
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-        with:
-          merge_sha: 7aa3603684d764c2bddde0cc2e81bca1459f9330
-      - name: Build production assets for this shard
-        run: |
-          python -m scripts.build --prod_env
-          test -s build/oppia-root.mainpage.html
       - uses: ./.github/actions/install-chrome
-      - name: Run Lighthouse shard and record reports
-        timeout-minutes: 60
+      - name: Compare the same pages on the same CPU and Chrome
         env:
           SHARD: ${{ matrix.shard }}
+          FIRST: ${{ matrix.first }}
         run: |
           set -euo pipefail
-          mkdir -p evidence
-          git rev-parse HEAD | tee evidence/commit.txt
+          mkdir evidence
+          lscpu | tee evidence/cpu.txt
           google-chrome --version | tee evidence/browser.txt
-          python -u .chrome-experiment/.github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
-          observer=$!
-          trap 'kill "$observer" 2>/dev/null || true' EXIT
-          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+          previous=4c0947b1a43edecaf2fabd74f86ddf0b4b99a191
+          current=80234614621197c7c2d8767b66e7bfa142e72bf0
+          pages=admin,blog-dashboard,contributor-dashboard,delete-account
+          if [[ "$SHARD" == 4 ]]; then
+            pages=story-viewer,topic-editor,skill-editor,story-editor
+          fi
+          compare() {
+            local arm=$1 revision=$2 status=0
+            local out="evidence/$arm"
+            mkdir -p "$out"
+            git restore --source="$revision" -- core/templates extensions/interactions
+            git diff --exit-code "$revision" -- core/templates extensions/interactions
+            echo "$revision" > "$out/commit.txt"
+            python -m scripts.build --prod_env
+            test -s build/oppia-root.mainpage.html
+            sha256sum build/*.js > "$out/scripts.txt"
+            python -u .chrome-experiment/.github/chrome-validation/observe.py > "$out/observer.log" 2>&1 &
+            observer=$!
+            python -m scripts.run_lighthouse_tests --skip_build --shard "$SHARD" --pages "$pages" 2>&1 | tee "$out/lighthouse.log" || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            if test -d evidence/reports; then mv evidence/reports "$out/reports"; fi
+            if test -d .lighthouseci; then mv .lighthouseci "$out/final"; fi
+            if test -d ../firebase_emulator_cache; then
+              mv ../firebase_emulator_cache "$RUNNER_TEMP/firebase-$arm"
+            fi
+            echo "$status" > "$out/exit.txt"
+          }
+          if [[ "$FIRST" == previous ]]; then
+            compare previous "$previous"
+            compare current "$current"
+          else
+            compare current "$current"
+            compare previous "$previous"
+          fi
+          test "$(cat evidence/current/exit.txt)" = 0
+          test "$(cat evidence/previous/exit.txt)" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chrome-159-shard-${{ matrix.shard }}
-          path: |
-            evidence
-            .lighthouseci
-            /home/runner/work/oppia/lhci-puppeteer-video
-          include-hidden-files: true
-      - name: Verify music playback and on-demand soundfont loading
-        if: ${{ !cancelled() && matrix.shard == 3 }}
-        run: python -m scripts.run_frontend_tests --specs_to_run=extensions/interactions/MusicNotesInput/directives/music-phrase-player.service.spec.ts
+          name: paired-${{ matrix.shard }}-${{ matrix.first }}
+          path: evidence
