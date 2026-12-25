@@ -1,0 +1,64 @@
+name: Chrome controlled comparison
+on:
+  push:
+    branches: [experiment/chrome-ckeditor-24128]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: add57f5840619e2c75206b0f1cd7c8906f848122
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .chrome-experiment
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Compare Terms and Contact before and after lazy editor loading
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          mkdir -p evidence
+          run_pages() {
+            local arm=$1
+            mkdir -p "evidence/$arm"
+            python -m scripts.build --prod_env
+            local status=0
+            python -m scripts.run_lighthouse_tests --skip_build --shard 1 --pages terms,contact 2>&1 | tee "evidence/$arm/lighthouse.log" || status=$?
+            echo "$status" > "evidence/$arm/exit-code.txt"
+            if test -d .lighthouseci; then mv .lighthouseci "evidence/$arm/reports"; fi
+          }
+          run_pages baseline
+          for file in \
+            core/templates/components/oppia-angular-root.component.ts \
+            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.ts \
+            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.html; do
+            cp ".chrome-experiment/$file" "$file"
+          done
+          run_pages lazy-editor
+          test "$(cat evidence/lazy-editor/exit-code.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chrome-159-ckeditor-comparison
+          path: evidence
+          include-hidden-files: true
+  editor-acceptance:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/generate-build-files
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: exploration-editor/save-draft-publish-and-discard-the-changes
+          viewport-type: desktop
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: lazy-ckeditor
