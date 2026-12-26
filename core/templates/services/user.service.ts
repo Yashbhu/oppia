@@ -44,9 +44,8 @@ export class UserService {
     private userBackendApiService: UserBackendApiService
   ) {}
 
-  // This property will be null when the user does not have
-  // enough rights to review translations, voiceover and questions.
-  private userContributionRightsInfo: UserContributionRightsDataBackendDict | null =
+  // The dashboard and its first tab can request these rights concurrently.
+  private contributionRightsRequest: Promise<UserContributionRightsDataBackendDict> | null =
     null;
 
   // This property will be null when the user is not logged in.
@@ -145,17 +144,15 @@ export class UserService {
   }
 
   async getUserContributionRightsDataAsync(): Promise<UserContributionRightsDataBackendDict | null> {
-    if (this.userContributionRightsInfo) {
-      return new Promise((resolve, reject) => {
-        resolve(this.userContributionRightsInfo);
-      });
+    if (!this.contributionRightsRequest) {
+      this.contributionRightsRequest = this.userBackendApiService
+        .getUserContributionRightsDataAsync()
+        .catch(error => {
+          this.contributionRightsRequest = null;
+          throw error;
+        });
     }
-    return this.userBackendApiService
-      .getUserContributionRightsDataAsync()
-      .then(userContributionRightsInfo => {
-        this.userContributionRightsInfo = userContributionRightsInfo;
-        return this.userContributionRightsInfo;
-      });
+    return this.contributionRightsRequest;
   }
 
   async getUserPreferredDashboardAsync(): Promise<string> {

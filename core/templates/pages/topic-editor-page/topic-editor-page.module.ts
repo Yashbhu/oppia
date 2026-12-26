@@ -19,8 +19,8 @@
 import {CUSTOM_ELEMENTS_SCHEMA, NgModule} from '@angular/core';
 import {ReactiveFormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
-import {InteractionExtensionsModule} from 'interactions/interactions.module';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {LazyTabModule} from 'components/lazy-tab/lazy-tab.module';
+import {CurriculumEditorModule} from 'components/curriculum-editor.module';
 import {RouterModule} from '@angular/router';
 import {SubtopicPreviewTab} from './subtopic-editor/subtopic-preview-tab.component';
 import {ChangeSubtopicAssignmentModalComponent} from './modal-templates/change-subtopic-assignment-modal.component';
@@ -32,7 +32,6 @@ import {DeleteStoryModalComponent} from './modal-templates/delete-story-modal.co
 import {TopicEditorSendMailComponent} from './modal-templates/topic-editor-send-mail-modal.component';
 import {TopicEditorSaveModalComponent} from './modal-templates/topic-editor-save-modal.component';
 import {TopicEditorNavbarComponent} from './navbar/topic-editor-navbar.component';
-import {TopicQuestionsTabComponent} from './questions-tab/topic-questions-tab.component';
 import {RearrangeSkillsInSubtopicsModalComponent} from './modal-templates/rearrange-skills-in-subtopics-modal.component';
 import {CreateNewStoryModalComponent} from './modal-templates/create-new-story-modal.component';
 import {TopicEditorStoriesListComponent} from './editor-tab/topic-editor-stories-list.component';
@@ -81,8 +80,8 @@ import {StudyGuideSectionEditorComponent} from './subtopic-editor/study-guide-se
 @NgModule({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
-    InteractionExtensionsModule,
-    SharedComponentsModule,
+    LazyTabModule,
+    CurriculumEditorModule,
     CommonModule,
     ReactiveFormsModule,
     TopicPlayerViewerCommonModule,
@@ -107,7 +106,6 @@ import {StudyGuideSectionEditorComponent} from './subtopic-editor/study-guide-se
     TopicEditorSendMailComponent,
     TopicEditorSaveModalComponent,
     TopicEditorNavbarComponent,
-    TopicQuestionsTabComponent,
     TopicEditorStoriesListComponent,
     TopicEditorTabComponent,
     TopicEditorPageComponent,

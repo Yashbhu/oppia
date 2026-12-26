@@ -19,7 +19,7 @@
 
 import {EventEmitter, Injectable} from '@angular/core';
 
-import {ContributorDashboardConstants} from 'pages/contributor-dashboard-page/contributor-dashboard-page.constants';
+import {ALL_TOPICS_OPTION} from 'pages/contributor-dashboard-page/services/contribution-opportunities-backend-api.service';
 import {
   ContributionOpportunitiesService,
   // eslint-disable-next-line max-len
@@ -48,22 +48,21 @@ export class TranslationTopicService {
   }
 
   setActiveTopicId(newActiveTopicId: string): void {
-    this.ContributionOpportunitiesService.getTranslatableTopicsAsync().then(
-      topics => {
-        if (
-          newActiveTopicId !==
-            ContributorDashboardConstants.TOPIC_SENTINEL_ID_ALL &&
-          !topics.some(topic => topic.id === newActiveTopicId)
-        ) {
-          this.loggerService.error(
-            `Invalid active topic ID: ${newActiveTopicId}`
-          );
-          return;
-        }
-        this.activeTopicId = newActiveTopicId;
-        this._activeTopicChangedEventEmitter.emit();
+    // The built-in All option is valid even when the server has no topics.
+    const topicsPromise =
+      newActiveTopicId === ALL_TOPICS_OPTION.id
+        ? Promise.resolve([ALL_TOPICS_OPTION])
+        : this.ContributionOpportunitiesService.getTranslatableTopicsAsync();
+    topicsPromise.then(topics => {
+      if (!topics.some(topic => topic.id === newActiveTopicId)) {
+        this.loggerService.error(
+          `Invalid active topic ID: ${newActiveTopicId}`
+        );
+        return;
       }
-    );
+      this.activeTopicId = newActiveTopicId;
+      this._activeTopicChangedEventEmitter.emit();
+    });
   }
 
   get onActiveTopicChanged(): EventEmitter<void> {

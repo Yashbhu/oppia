@@ -40,13 +40,6 @@ import {RequestInterceptor} from 'services/request-interceptor.service';
 import {SessionInfoHttpInterceptorService} from 'services/session-info-http-interceptor.service';
 import {CookieModule} from 'ngx-cookie';
 import {ToastrModule} from 'ngx-toastr';
-import {
-  AngularFireAuth,
-  AngularFireAuthModule,
-  USE_EMULATOR,
-} from '@angular/fire/compat/auth';
-import {AngularFireModule} from '@angular/fire/compat';
-import {AuthService} from 'services/auth.service';
 // This throws "TS2307". We need to
 // suppress this error because hammer come from hammerjs
 // dependency. We can't import it directly.
@@ -91,15 +84,12 @@ export class MyHammerConfig extends HammerGestureConfig {
     BrowserAnimationsModule,
     CookieModule.forRoot(),
     HttpClientModule,
-    AngularFireModule.initializeApp(AuthService.firebaseConfig),
-    AngularFireAuthModule,
     AppRoutingModule,
     I18nModule,
     ToastrModule.forRoot(toastrConfig),
   ],
   declarations: [OppiaRootComponent],
   providers: [
-    AngularFireAuth,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: RequestInterceptor,
@@ -115,10 +105,6 @@ export class MyHammerConfig extends HammerGestureConfig {
       useFactory: platformFeatureInitFactory,
       deps: [PlatformFeatureService],
       multi: true,
-    },
-    {
-      provide: USE_EMULATOR,
-      useValue: AuthService.firebaseEmulatorConfig,
     },
     AppErrorHandlerProvider,
     {

@@ -20,10 +20,20 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {BaseModule} from 'base-components/base.module';
 import {LazyTabModule} from 'components/lazy-tab/lazy-tab.module';
-import {MaterialModule} from 'modules/material.module';
+import {MatButtonModule} from '@angular/material/button';
+import {MatCardModule} from '@angular/material/card';
+import {MatDividerModule} from '@angular/material/divider';
+import {MatListModule} from '@angular/material/list';
+import {MatMenuModule} from '@angular/material/menu';
+import {MatTabsModule} from '@angular/material/tabs';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {TranslateModule} from '@ngx-translate/core';
 import {RouterModule} from '@angular/router';
 import {BlogDashboardPageComponent} from 'pages/blog-dashboard-page/blog-dashboard-page.component';
-import {SharedBlogComponentsModule} from 'pages/blog-dashboard-page/shared-blog-components.module';
+import {BlogDashboardNavbarBreadcrumbComponent} from 'pages/blog-dashboard-page/navbar/navbar-breadcrumb/blog-dashboard-navbar-breadcrumb.component';
+import {BlogDashboardTileComponent} from 'pages/blog-dashboard-page/blog-dashboard-tile/blog-dashboard-tile.component';
+import {BlogPostActionConfirmationModalComponent} from 'pages/blog-dashboard-page/blog-post-action-confirmation/blog-post-action-confirmation.component';
+import {BlogPostEditorNavbarPreLogoActionComponent} from 'pages/blog-dashboard-page/navbar/navbar-pre-logo-action/blog-post-editor-pre-logo-action.component';
 import {NgModule} from '@angular/core';
 import {ToastrModule} from 'ngx-toastr';
 import {toastrConfig} from 'pages/oppia-root/app.module';
@@ -37,8 +47,14 @@ import {BlogDashboardPageAuthGuard} from './blog-dashboard-page-auth.guard';
     FormsModule,
     BaseModule,
     LazyTabModule,
-    MaterialModule,
-    SharedBlogComponentsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatDividerModule,
+    MatListModule,
+    MatMenuModule,
+    MatTabsModule,
+    MatTooltipModule,
+    TranslateModule,
     ToastrModule.forRoot(toastrConfig),
     RouterModule.forChild([
       {
@@ -49,6 +65,10 @@ import {BlogDashboardPageAuthGuard} from './blog-dashboard-page-auth.guard';
     ]),
   ],
   declarations: [
+    BlogDashboardNavbarBreadcrumbComponent,
+    BlogDashboardTileComponent,
+    BlogPostActionConfirmationModalComponent,
+    BlogPostEditorNavbarPreLogoActionComponent,
     BlogDashboardPageComponent,
     BlogAuthorDetailsEditorComponent,
     BlogDashboardPageRootComponent,

@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   compare:
+    needs: frontend
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 75
@@ -13,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         first: [baseline, optimized]
-        shard: [2, 3]
+        shard: [2, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,14 +25,14 @@ jobs:
         env:
           FIRST: ${{ matrix.first }}
           SHARD: ${{ matrix.shard }}
-          BASE: 944f601886acf8155fcd7051a07014a0e7641d74
+          BASE: ca59c17dc582326d9275ca61dc2993c067b10aaf
         run: |
           set -euo pipefail
           google-chrome --version
           if [ "$SHARD" = 2 ]; then
             PAGES=blog-dashboard,contributor-dashboard,moderator,preferences,profile
           else
-            PAGES=creator-dashboard,exploration-player,community-library,exploration-player-embed
+            PAGES=topics-and-skills-dashboard,topic-editor,skill-editor
           fi
           mkdir -p results
           mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions assets/i18n/en.json)
@@ -116,6 +117,15 @@ jobs:
           echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
           sudo sysctl -p
           specs=(
+            core/templates/modules/authentication.module.spec.ts
+            core/templates/services/user.service.spec.ts
+            core/templates/pages/exploration-editor-page/translation-tab/services/translation-topic.service.spec.ts
+            core/templates/pages/{topic-editor-page,skill-editor-page,topics-and-skills-dashboard-page}/*.spec.ts
+            core/templates/pages/{topic-editor-page,skill-editor-page}/questions-tab/*.spec.ts
+            core/templates/pages/skill-editor-page/skill-preview-tab/*.spec.ts
+            core/templates/pages/topics-and-skills-dashboard-page/*/*.spec.ts
+            core/templates/components/filter-fields/*/*.spec.ts
+            core/templates/components/{skill-selector,review-material-editor,rubrics-editor}/*.spec.ts
             core/templates/base-components/base-content.component.spec.ts
             core/templates/components/common-layout-directives/navigation-bars/top-navigation-bar.component.spec.ts
             core/templates/third-party-imports/gif-frames.import.spec.ts
@@ -147,13 +157,11 @@ jobs:
           mapfile -t specs < <(printf "%s\n" "${specs[@]}" $(find core/templates/pages/contributor-dashboard-page core/templates/components/interaction-display core/templates/components/common-layout-directives/navigation-bars extensions/interactions/{CodeRepl,AlgebraicExpressionInput,MathEquationInput,NumericExpressionInput} core/templates/pages/{login-page,logout-page} core/templates/services/auth.service.spec.ts core/templates/components/forms extensions/objects/templates core/templates/components/ck-editor-helpers -name "*.spec.ts" -print) | sort -u)
           python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
   editor-acceptance:
+    needs: frontend
     strategy:
       fail-fast: false
       matrix:
         include:
-          - suite: super-admin/edit-platform-parameter
-            slug: admin-parameters
-            viewport: desktop
           - suite: blog-post-writer/create-and-edit-blog-post
             slug: blog-editor
             viewport: desktop
@@ -169,17 +177,20 @@ jobs:
           - suite: translation-submitter/translate-exploration-in-target-language
             slug: translation-author
             viewport: desktop
-          - suite: logged-in-learner/changes-site-language-to-rtl
-            slug: language-menu
+          - suite: site-moderator/featured-activities-section
+            slug: moderator-featured
             viewport: desktop
-          - suite: logged-out-learner/discover-the-website-and-navigate-to-math-classroom
-            slug: mobile-navbar
-            viewport: mobile
-          - suite: exploration-creator/preview-math-interactions
-            slug: math-interactions
+          - suite: logged-in-learner/goes-through-the-sign-in-flow
+            slug: sign-in
             viewport: desktop
-          - suite: logged-out-user/change-site-language-and-engage-with-original-exploration
-            slug: lesson
+          - suite: topic-manager/create-and-delete-questions-in-skill-editor
+            slug: skill-editor
+            viewport: desktop
+          - suite: topic-manager/add-questions-from-topic-editor
+            slug: topic-editor
+            viewport: desktop
+          - suite: curriculum-admin/create-skill-with-workedexamples
+            slug: create-skill
             viewport: desktop
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04

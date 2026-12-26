@@ -37,7 +37,10 @@ import {
   SkillBackendApiService,
 } from 'domain/skill/skill-backend-api.service';
 import {MisconceptionSkillMap} from 'domain/skill/misconception.model';
-import {Question, QuestionBackendDict} from 'domain/question/question.model';
+import type {
+  Question,
+  QuestionBackendDict,
+} from 'domain/question/question.model';
 import type {
   ActiveContributionDict,
   PendingSuggestionDict,
@@ -406,13 +409,11 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
     suggestion: Suggestion,
     suggestionIdToContribution: Record<string, ActiveContributionDict>,
     reviewable: boolean,
-    question: Question,
+    question: Question | undefined,
     misconceptionsBySkill: MisconceptionSkillMap
   ): void {
     const suggestionId = suggestion.suggestion_id;
-    const updatedQuestion =
-      question ||
-      Question.createFromBackendDict(suggestion.change_cmd.question_dict);
+    // The review builds the current question in refreshContributionState.
 
     const modalRef = this.ngbModal.open(ContributorEditorModalComponent, {
       backdrop: 'static',
@@ -424,7 +425,7 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
       module: 'ReviewQuestionModule',
       inputs: {
         reviewable,
-        question: updatedQuestion,
+        question,
         suggestionId,
         suggestionIdToContribution,
         misconceptionsBySkill,
@@ -702,7 +703,7 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
           suggestion,
           suggestionIdToContribution,
           reviewable,
-          question as Question,
+          question,
           misconceptionsBySkill
         );
       });

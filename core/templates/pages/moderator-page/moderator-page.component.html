@@ -67,22 +67,7 @@
       <div [ngbNavItem]="3">
         <a ngbNavLink class="e2e-test-featured-activities-tab-link">Featured Activities</a>
         <ng-template ngbNavContent>
-          <h3 class="e2e-test-featured-activities-header">Activities to feature in the library</h3>
-          <br>
-          <br>
-
-          <schema-based-editor [schema]="getSchema()"
-                               [localValue]="displayedFeaturedActivityReferencesAsSchemaDefault"
-                               (localValueChange)="updateDisplayedFeaturedActivityReferences($event)">
-          </schema-based-editor>
-          <br>
-          <br>
-
-          <button class="btn btn-success"
-                  (click)="saveFeaturedActivityReferences()"
-                  [disabled]="isSaveFeaturedActivitiesButtonDisabled()">
-            Save Featured Activities
-          </button>
+          <oppia-lazy-tab [loadTab]="loadFeaturedActivities"></oppia-lazy-tab>
         </ng-template>
       </div>
     </nav>

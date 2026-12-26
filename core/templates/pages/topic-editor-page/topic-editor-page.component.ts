@@ -16,6 +16,7 @@
  * @fileoverview Component for the topic editor page.
  */
 
+import type {TopicQuestionsTabModule} from './questions-tab/topic-questions-tab.module';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {UndoRedoService} from 'domain/editor/undo_redo/undo-redo.service';
 import {Topic} from 'domain/topic/topic-object.model';
@@ -40,6 +41,11 @@ import {TopicEditorStateService} from './services/topic-editor-state.service';
   styleUrls: ['./topic-editor-page.component.css'],
 })
 export class TopicEditorPageComponent implements OnInit, OnDestroy {
+  readonly loadQuestionsTab = (): Promise<typeof TopicQuestionsTabModule> =>
+    import('./questions-tab/topic-questions-tab.module').then(
+      module => module.TopicQuestionsTabModule
+    );
+
   topic: Topic | null = null;
   validationIssues: string[] = [];
   prepublishValidationIssues: string[] = [];

@@ -98,7 +98,7 @@
 
   <div *ngIf="getActiveTabName() === 'questions'"
        class="e2e-test-topic-questions-tab-container">
-    <oppia-topic-questions-tab></oppia-topic-questions-tab>
+    <oppia-lazy-tab [loadTab]="loadQuestionsTab"></oppia-lazy-tab>
   </div>
 
   <div *ngIf="getActiveTabName() === 'subtopic_editor'">

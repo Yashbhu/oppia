@@ -31,27 +31,30 @@ import type {Skill} from 'domain/skill/skill.model';
 import type {State} from 'domain/state/state.model';
 import type {MisconceptionSkillMap} from 'domain/skill/misconception.model';
 
+export type QuestionEditorInputs = {
+  skill: Skill;
+  skillDifficulty: number;
+} & (
+  | {suggestionId: ''; questionId: null}
+  | {
+      suggestionId: string;
+      question: Question;
+      questionId: string;
+      questionStateData: State;
+    }
+);
+
 type EditorConfig =
   | {module: 'SelectDifficultyModule'; inputs: {skillId: string}}
   | {
       module: 'SuggestTranslationModule';
       inputs: {opportunity: TranslationOpportunity};
     }
-  | {
-      module: 'SuggestQuestionModule';
-      inputs: {
-        question: Question;
-        questionId: string | null;
-        questionStateData: State;
-        suggestionId: string;
-        skill: Skill;
-        skillDifficulty: number;
-      };
-    }
+  | {module: 'SuggestQuestionModule'; inputs: QuestionEditorInputs}
   | {
       module: 'ReviewQuestionModule';
       inputs: {
-        question: Question;
+        question: Question | undefined;
         suggestionId: string;
         reviewable: boolean;
         misconceptionsBySkill: MisconceptionSkillMap;

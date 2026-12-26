@@ -41,6 +41,8 @@ import {PreventPageUnloadEventService} from 'services/prevent-page-unload-event.
 import {SkillEditorRoutingService} from './services/skill-editor-routing.service';
 import {SkillEditorStalenessDetectionService} from './services/skill-editor-staleness-detection.service';
 import {SkillEditorStateService} from './services/skill-editor-state.service';
+import {SkillQuestionsTabComponent} from './questions-tab/skill-questions-tab.component';
+import {SkillPreviewTabComponent} from './skill-preview-tab/skill-preview-tab.component';
 import {SkillEditorPageComponent} from './skill-editor-page.component';
 import {WindowRef} from 'services/contextual/window-ref.service';
 import {QuestionUndoRedoService} from 'domain/editor/undo_redo/question-undo-redo.service';
@@ -745,4 +747,14 @@ describe('Skill editor page', () => {
       ).toHaveBeenCalled();
     }
   );
+
+  it('should load the questions tab with its own module', async () => {
+    const tabModule = await component.loadQuestionsTab();
+    expect(new tabModule().tab).toBe(SkillQuestionsTabComponent);
+  });
+
+  it('should load the preview tab with its own module', async () => {
+    const tabModule = await component.loadPreviewTab();
+    expect(new tabModule().tab).toBe(SkillPreviewTabComponent);
+  });
 });

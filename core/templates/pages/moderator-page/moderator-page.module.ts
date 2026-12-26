@@ -21,7 +21,7 @@ import {RouterModule} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {ToastrModule} from 'ngx-toastr';
 import {BaseModule} from 'base-components/base.module';
-import {SharedFormsModule} from 'components/forms/shared-forms.module';
+import {LazyTabModule} from 'components/lazy-tab/lazy-tab.module';
 import {NgbNavModule} from '@ng-bootstrap/ng-bootstrap';
 import {ModeratorPageComponent} from './moderator-page.component';
 import {toastrConfig} from 'pages/oppia-root/app.module';
@@ -32,7 +32,7 @@ import {ModeratorAuthGuard} from './moderator-auth.guard';
   imports: [
     CommonModule,
     BaseModule,
-    SharedFormsModule,
+    LazyTabModule,
     NgbNavModule,
     ToastrModule.forRoot(toastrConfig),
     RouterModule.forChild([
