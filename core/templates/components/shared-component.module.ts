@@ -141,6 +141,7 @@ import {HtmlSelectComponent} from './forms/custom-forms-directives/html-select.c
 import {RuleTypeSelector} from './state-directives/rule-editor/rule-type-selector.directive';
 import {AddAnswerGroupModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/add-answer-group-modal.component';
 import {AnswerGroupEditor} from './state-directives/answer-group-editor/answer-group-editor.component';
+import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-description.pipe';
 import {StateResponsesComponent} from './state-editor/state-responses-editor/state-responses.component';
 import {StateEditorComponent} from './state-editor/state-editor.component';
 import {QuestionEditorComponent} from './question-directives/question-editor/question-editor.component';
@@ -262,6 +263,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
   ],
 
   providers: [
+    ParameterizeRuleDescriptionPipe,
     AngularFireAuth,
     {
       provide: USE_EMULATOR,
@@ -398,6 +400,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,
@@ -582,6 +585,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,

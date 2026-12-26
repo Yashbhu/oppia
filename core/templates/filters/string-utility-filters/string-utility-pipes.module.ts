@@ -34,7 +34,6 @@ import {TruncateAtFirstLinePipe} from 'filters/string-utility-filters/truncate-a
 import {UnderscoresToCamelCasePipe} from 'filters/string-utility-filters/underscores-to-camel-case.pipe';
 import {WrapTextWithEllipsisPipe} from 'filters/string-utility-filters/wrap-text-with-ellipsis.pipe';
 import {TruncateInputBasedOnInteractionAnswerTypePipe} from 'filters/truncate-input-based-on-interaction-answer-type.pipe';
-import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-description.pipe';
 
 @NgModule({
   declarations: [
@@ -54,7 +53,6 @@ import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-descrip
     UnderscoresToCamelCasePipe,
     WrapTextWithEllipsisPipe,
     TruncateInputBasedOnInteractionAnswerTypePipe,
-    ParameterizeRuleDescriptionPipe,
   ],
   exports: [
     CamelCaseToHyphensPipe,
@@ -73,7 +71,6 @@ import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-descrip
     UnderscoresToCamelCasePipe,
     WrapTextWithEllipsisPipe,
     TruncateInputBasedOnInteractionAnswerTypePipe,
-    ParameterizeRuleDescriptionPipe,
   ],
 })
 export class StringUtilityPipesModule {}
