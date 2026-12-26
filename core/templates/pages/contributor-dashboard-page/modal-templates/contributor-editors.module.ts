@@ -22,6 +22,7 @@ import {FormsModule} from '@angular/forms';
 import {NgbTooltipModule} from '@ng-bootstrap/ng-bootstrap';
 import {SharedComponentsModule} from 'components/shared-component.module';
 import {SharedFormsModule} from 'components/forms/shared-forms.module';
+import {RteHelperService} from 'services/rte-helper.service';
 import {InteractionExtensionsModule} from 'interactions/interactions.module';
 import {QuestionsOpportunitiesSelectDifficultyModalComponent} from 'pages/topic-editor-page/modal-templates/questions-opportunities-select-difficulty-modal.component';
 import {QuestionSuggestionEditorModalComponent} from './question-suggestion-editor-modal.component';
@@ -44,7 +45,8 @@ export class ReviewQuestionModule {
   readonly tab = QuestionSuggestionReviewModalComponent;
 }
 
-@NgModule({imports: [SharedComponentsModule]})
+// Translation temporarily customizes how the editor opens widget dialogs.
+@NgModule({imports: [SharedComponentsModule], providers: [RteHelperService]})
 export class SuggestTranslationModule {
   readonly tab = TranslationModalComponent;
 }
