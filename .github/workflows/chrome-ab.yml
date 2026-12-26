@@ -1,0 +1,59 @@
+name: Profile Blog Dashboard startup
+on:
+  push:
+    branches: [experiment/chrome-lean-profile-24128]
+permissions:
+  contents: read
+jobs:
+  trace:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Build once with hidden script maps for trace attribution
+        run: |
+          python - <<'PYMAP'
+          import json
+          from pathlib import Path
+          path = Path('angular.json')
+          config = json.loads(path.read_text())
+          for project in config['projects'].values():
+              prod = project.get('architect', {}).get('build', {}).get('configurations', {}).get('production')
+              if prod is not None:
+                  prod['sourceMap'] = {'scripts': True, 'styles': False, 'hidden': True}
+          path.write_text(json.dumps(config))
+          PYMAP
+          python -m scripts.build --prod_env
+          mkdir -p evidence/maps
+          cp build/*.js.map evidence/maps/
+      - name: Enable Lighthouse trace output for both browsers
+        run: |
+          for config in .lighthouserc.js .lighthouserc-desktop.js; do
+            cat >> "$config" <<'JS'
+          module.exports.ci.collect.settings.saveAssets = true;
+          module.exports.ci.collect.settings.additionalTraceCategories = [
+            'disabled-by-default-v8.cpu_profiler',
+          ];
+          JS
+          done
+      - uses: ./.github/actions/install-chrome
+      - name: Record the Blog Dashboard with the original audits
+        run: |
+          set -euo pipefail
+          google-chrome --version | tee evidence/browser.txt
+          sha256sum build/*.js > evidence/build.txt
+          result=0
+          python -m scripts.run_lighthouse_tests --skip_build --pages blog-dashboard --shard 2 2>&1 | tee evidence/lighthouse.log || result=$?
+          echo "$result" > evidence/audit-exit.txt
+          mkdir -p evidence/traces
+          mv -- *.trace.json evidence/traces/
+          if test -d .lighthouseci; then mv .lighthouseci evidence/reports; fi
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blog-dashboard-cpu
+          path: evidence
+          retention-days: 7
