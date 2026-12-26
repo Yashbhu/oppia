@@ -34,10 +34,37 @@ describe('MusicPhrasePlayerService', () => {
       Player: {
         stop: function () {},
       },
+      loadPlugin: function (options: {onsuccess: () => void}) {
+        options.onsuccess();
+      },
       chordOn: function () {},
       chordOff: function () {},
     };
   });
+
+  it('should load the soundfont only once across playback requests', fakeAsync(() => {
+    const load = spyOn(window.MIDI, 'loadPlugin').and.callThrough();
+    expect(load).not.toHaveBeenCalled();
+    musicPhrasePlayerService.playMusicPhrase([]);
+    musicPhrasePlayerService.playMusicPhrase([]);
+    flush();
+    expect(load).toHaveBeenCalledTimes(1);
+  }));
+
+  it('should retry after the soundfont fails to load', fakeAsync(() => {
+    const load = spyOn(window.MIDI, 'loadPlugin').and.callFake(options => {
+      (options as {onerror: () => void}).onerror();
+    });
+    const failed = jasmine.createSpy('failed');
+    musicPhrasePlayerService.playMusicPhrase([]).catch(failed);
+    flush();
+    expect(failed).toHaveBeenCalledTimes(1);
+
+    load.and.callThrough();
+    musicPhrasePlayerService.playMusicPhrase([]);
+    flush();
+    expect(load).toHaveBeenCalledTimes(2);
+  }));
 
   it('should play music phrases when user clicks play', fakeAsync(() => {
     spyOn(window.MIDI.Player, 'stop').and.stub();

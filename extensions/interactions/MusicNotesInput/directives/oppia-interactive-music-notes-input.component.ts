@@ -911,7 +911,9 @@ export class MusicNotesInputComponent
         }
       }
 
-      this.musicPhrasePlayerService.playMusicPhrase(notes);
+      this.musicPhrasePlayerService.playMusicPhrase(notes).catch(() => {
+        this.alertsService.addWarning('Unable to load MIDI audio.');
+      });
     } else {
       this.alertsService.addWarning(
         'MIDI audio is not supported in your browser.'

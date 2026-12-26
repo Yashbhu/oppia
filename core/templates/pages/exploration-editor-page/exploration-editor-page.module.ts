@@ -88,7 +88,6 @@ import {ExplorationEditorPageAuthGuard} from './exploration-editor-page-auth.gua
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 
 import 'third-party-imports/guppy.import';
-import 'third-party-imports/midi-js.import';
 import 'third-party-imports/skulpt.import';
 
 // Services used by the exploration editor page.

@@ -28,18 +28,13 @@ if (AppConstants.DEV_MODE) {
   soundfontPath = '/build/midi/examples/soundfont/';
 }
 
-const ready = (fn: () => void): void => {
-  if (document.readyState !== 'loading') {
-    fn();
-  } else {
-    document.addEventListener('DOMContentLoaded', fn);
-  }
-};
-
-ready(() => {
-  MIDI.loadPlugin({
-    soundfontUrl: soundfontPath,
-    instrument: 'acoustic_grand_piano',
-    callback: () => {},
+export function loadPianoSoundfont(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    MIDI.loadPlugin({
+      soundfontUrl: soundfontPath,
+      instrument: 'acoustic_grand_piano',
+      onsuccess: resolve,
+      onerror: reject,
+    });
   });
-});
+}
