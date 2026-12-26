@@ -1,4 +1,4 @@
-name: Chrome 159 form regression tests
+name: Chrome 159 dialog and navigation tests
 on:
   push:
     branches: [experiment/chrome-lean-forms-24128]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
-      - name: Test affected components and GIF decoding
+      - name: Test the affected pages, editors, dialogs and interactions
         run: |
           set -euo pipefail
           echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
@@ -45,5 +45,48 @@ jobs:
           )
           mapfile -t dashboard_specs < <(find core/templates/pages/{admin-page,blog-dashboard-page,profile-page,preferences-page,moderator-page,learner-dashboard-page,story-viewer-page,subtopic-viewer-page,topic-viewer-page} core/templates/components/{lazy-tab,feedback-shared} extensions/rich_text_components -name '*.spec.ts' -print | sort)
           specs+=("${dashboard_specs[@]}")
-          mapfile -t specs < <(printf "%s\n" "${specs[@]}" $(find core/templates/components/forms extensions/objects/templates core/templates/components/ck-editor-helpers -name "*.spec.ts" -print) | sort -u)
+          mapfile -t specs < <(printf "%s\n" "${specs[@]}" $(find core/templates/pages/contributor-dashboard-page core/templates/components/interaction-display core/templates/components/common-layout-directives/navigation-bars extensions/interactions/{CodeRepl,AlgebraicExpressionInput,MathEquationInput,NumericExpressionInput} core/templates/pages/{login-page,logout-page} core/templates/services/auth.service.spec.ts core/templates/components/forms extensions/objects/templates core/templates/components/ck-editor-helpers -name "*.spec.ts" -print) | sort -u)
           python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
+  editor-acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: practice-question-reviewer/review-submitted-questions
+            slug: question-review
+            viewport: desktop
+          - suite: practice-question-submitter/submit-practice-questions-for-review-and-check-thier-status
+            slug: question-author
+            viewport: desktop
+          - suite: translation-reviewer/review-the-translations
+            slug: translation-review
+            viewport: desktop
+          - suite: translation-submitter/translate-exploration-in-target-language
+            slug: translation-author
+            viewport: desktop
+          - suite: logged-in-learner/changes-site-language-to-rtl
+            slug: language-menu
+            viewport: desktop
+          - suite: logged-out-learner/discover-the-website-and-navigate-to-math-classroom
+            slug: mobile-navbar
+            viewport: mobile
+          - suite: exploration-creator/preview-math-interactions
+            slug: math-interactions
+            viewport: desktop
+          - suite: logged-out-user/change-site-language-and-engage-with-original-exploration
+            slug: lesson
+            viewport: desktop
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: ${{ matrix.suite }}
+          viewport-type: ${{ matrix.viewport }}
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.slug }}

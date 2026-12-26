@@ -16,7 +16,7 @@
  * @fileoverview Component for the side navigation bar.
  */
 
-import {Component, Input} from '@angular/core';
+import {Component, Input, OnChanges} from '@angular/core';
 import {AppConstants} from 'app.constants';
 import {NavbarAndFooterGATrackingPages} from 'app.constants';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
@@ -32,11 +32,12 @@ import {I18nLanguageCodeService} from 'services/i18n-language-code.service';
   templateUrl: './side-navigation-bar.component.html',
   styleUrls: ['./side-navigation-bar.component.css'],
 })
-export class SideNavigationBarComponent {
+export class SideNavigationBarComponent implements OnChanges {
   // These properties are initialized using Angular lifecycle hooks
   // and we need to do non-null assertion. For more information, see
   // https://github.com/oppia/oppia/wiki/Guide-on-defining-types#ts-7-1
   @Input() display!: boolean;
+  menuWasOpened = false;
 
   impactReports = [
     {
@@ -78,6 +79,14 @@ export class SideNavigationBarComponent {
 
   getStaticImageUrl(imagePath: string): string {
     return this.urlInterpolationService.getStaticImageUrl(imagePath);
+  }
+
+  ngOnChanges(): void {
+    // Keep the menu mounted after the first opening so that the closing
+    // animation and expanded submenus survive subsequent toggles.
+    if (this.display) {
+      this.menuWasOpened = true;
+    }
   }
 
   ngOnInit(): void {

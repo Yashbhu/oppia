@@ -488,6 +488,36 @@ describe('TopNavigationBarComponent', () => {
     expect(mockWindowRef.nativeWindow.location.href).toBe('/blog');
   });
 
+  it('should render all language options when the selector receives focus', () => {
+    fixture.detectChanges();
+    const menu = fixture.nativeElement.querySelector('.language-dropdown');
+    expect(menu.querySelectorAll('li').length).toBe(0);
+
+    const button = fixture.nativeElement.querySelector(
+      '.oppia-language-dropdown-button'
+    );
+    button.dispatchEvent(new Event('focusin', {bubbles: true}));
+    fixture.detectChanges();
+
+    expect(menu.querySelectorAll('li').length).toBe(
+      component.supportedSiteLanguages.length
+    );
+    expect(menu.querySelector('[lang="ar"]')).toBeTruthy();
+  });
+
+  it('should render languages when opening the selector without focus', () => {
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector(
+      '.oppia-language-dropdown-button'
+    );
+    button.click();
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('.language-dropdown [lang="ar"]')
+    ).toBeTruthy();
+  });
+
   it('should show logo and language dropdown when component is embedded', () => {
     expect(component.getStaticImageUrl('/logo/288x128_logo_white.webp')).toBe(
       '/assets/images/logo/288x128_logo_white.webp'
