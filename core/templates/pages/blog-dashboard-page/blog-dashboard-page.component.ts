@@ -28,6 +28,7 @@ import {Subscription} from 'rxjs';
 import {BlogDashboardPageService} from 'pages/blog-dashboard-page/services/blog-dashboard-page.service';
 import {BlogPostSummary} from 'domain/blog/blog-post-summary.model';
 import {WindowDimensionsService} from 'services/contextual/window-dimensions.service';
+import type {BlogPostEditorModule} from './blog-post-editor/blog-post-editor.module';
 import {BlogAuthorDetailsEditorComponent} from './modal-templates/author-detail-editor-modal.component';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {UserService} from 'services/user.service';
@@ -51,7 +52,7 @@ export class BlogDashboardPageComponent implements OnInit, OnDestroy {
   windowIsNarrow: boolean = false;
   activeView: string = 'gridView';
   directiveSubscriptions = new Subscription();
-  readonly loadBlogPostEditor = () =>
+  readonly loadBlogPostEditor = (): Promise<typeof BlogPostEditorModule> =>
     import('./blog-post-editor/blog-post-editor.module').then(
       module => module.BlogPostEditorModule
     );

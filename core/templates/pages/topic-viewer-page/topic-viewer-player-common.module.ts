@@ -22,6 +22,7 @@ import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {SubtopicsListComponent} from './subtopics-list/subtopics-list.component';
+import {PracticeTabComponent} from './deprecations/practice-tab/practice-tab.component';
 import {StoriesListComponent} from './deprecations/stories-list/topic-viewer-stories-list.component';
 import {TopicStorySectionComponent} from './topic-story-section/topic-story-section.component';
 import {TopicLessonCardComponent} from './topic-story-section/topic-lesson-card/topic-lesson-card.component';
@@ -36,7 +37,13 @@ import {TopicHeaderComponent} from './topic-header/topic-header.component';
 import {TopicViewerContentComponent} from './topic-viewer-content/topic-viewer-content.component';
 import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
 import {MatCardModule} from '@angular/material/card';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {SummaryTilesModule} from 'components/summary-tile/summary-tile.module';
+import {TranslateModule} from '@ngx-translate/core';
+import {StringUtilityPipesModule} from 'filters/string-utility-filters/string-utility-pipes.module';
+import {MatButtonModule} from '@angular/material/button';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 @NgModule({
   imports: [
@@ -44,9 +51,16 @@ import {SharedComponentsModule} from 'components/shared-component.module';
     FormsModule,
     MatBottomSheetModule,
     MatCardModule,
-    SharedComponentsModule,
+    SummaryTilesModule,
+    TranslateModule,
+    StringUtilityPipesModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
   ],
   declarations: [
+    PracticeTabComponent,
     StoriesListComponent,
     SubtopicsListComponent,
     TopicStorySectionComponent,
@@ -62,6 +76,7 @@ import {SharedComponentsModule} from 'components/shared-component.module';
     TopicViewerContentComponent,
   ],
   exports: [
+    PracticeTabComponent,
     StoriesListComponent,
     SubtopicsListComponent,
     TopicStorySectionComponent,

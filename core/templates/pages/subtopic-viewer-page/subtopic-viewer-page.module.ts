@@ -19,7 +19,10 @@
 import {NgModule} from '@angular/core';
 import {RouterModule} from '@angular/router';
 
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {SummaryTilesModule} from 'components/summary-tile/summary-tile.module';
+import {RichTextComponentsModule} from 'rich_text_components/rich-text-components.module';
 import {SubtopicViewerNavbarBreadcrumbComponent} from './navbar-breadcrumb/subtopic-viewer-navbar-breadcrumb.component';
 import {SubtopicViewerPageComponent} from './subtopic-viewer-page.component';
 import {toastrConfig} from 'pages/oppia-root/app.module';
@@ -31,7 +34,10 @@ import {ToastrModule} from 'ngx-toastr';
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
+    SummaryTilesModule,
+    RichTextComponentsModule,
     ToastrModule.forRoot(toastrConfig),
     RouterModule.forChild([
       {

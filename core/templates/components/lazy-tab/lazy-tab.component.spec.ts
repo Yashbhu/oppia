@@ -20,8 +20,8 @@ import {
   Component,
   ErrorHandler,
   NgModule,
+  NgModuleRef,
   NO_ERRORS_SCHEMA,
-  OnDestroy,
 } from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
@@ -32,10 +32,14 @@ import {LazyTabComponent} from './lazy-tab.component';
 class TestTabComponent {}
 
 @NgModule({declarations: [TestTabComponent]})
-class TestTabModule implements OnDestroy {
+class TestTabModule {
   readonly tab = TestTabComponent;
 
-  ngOnDestroy(): void {}
+  constructor(moduleRef: NgModuleRef<TestTabModule>) {
+    moduleRef.onDestroy(() => this.dispose());
+  }
+
+  dispose(): void {}
 }
 
 describe('Lazy tab component', () => {
@@ -57,7 +61,7 @@ describe('Lazy tab component', () => {
 
   it('should render the requested editor and dispose of its module', async () => {
     const onCreate = jasmine.createSpy('onCreate');
-    const onDestroy = spyOn(TestTabModule.prototype, 'ngOnDestroy');
+    const onDestroy = spyOn(TestTabModule.prototype, 'dispose');
     component.tabCreated.subscribe(onCreate);
     fixture.detectChanges();
     expect(component.loading).toBeTrue();

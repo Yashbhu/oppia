@@ -1,4 +1,4 @@
-name: Profile Blog Dashboard startup
+name: Profile the four remaining Chrome 159 startup failures
 on:
   push:
     branches: [experiment/chrome-lean-profile-24128]
@@ -6,9 +6,17 @@ permissions:
   contents: read
 jobs:
   trace:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 2
+            pages: contributor-dashboard,preferences
+          - shard: 3
+            pages: creator-dashboard,exploration-player
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
@@ -28,7 +36,7 @@ jobs:
           python -m scripts.build --prod_env
           mkdir -p evidence/maps
           cp build/*.js.map evidence/maps/
-      - name: Enable Lighthouse trace output for both browsers
+      - name: Record V8 CPU samples for both device profiles
         run: |
           for config in .lighthouserc.js .lighthouserc-desktop.js; do
             cat >> "$config" <<'JS'
@@ -39,13 +47,13 @@ jobs:
           JS
           done
       - uses: ./.github/actions/install-chrome
-      - name: Record the Blog Dashboard with the original audits
+      - name: Record the failed routes with the original audits
         run: |
           set -euo pipefail
           google-chrome --version | tee evidence/browser.txt
           sha256sum build/*.js > evidence/build.txt
           result=0
-          python -m scripts.run_lighthouse_tests --skip_build --pages blog-dashboard --shard 2 2>&1 | tee evidence/lighthouse.log || result=$?
+          python -m scripts.run_lighthouse_tests --skip_build --pages "${{ matrix.pages }}" --shard "${{ matrix.shard }}" 2>&1 | tee evidence/lighthouse.log || result=$?
           echo "$result" > evidence/audit-exit.txt
           mkdir -p evidence/traces
           mv -- *.trace.json evidence/traces/
@@ -54,6 +62,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: blog-dashboard-cpu
+          name: startup-cpu-${{ matrix.shard }}
           path: evidence
           retention-days: 7

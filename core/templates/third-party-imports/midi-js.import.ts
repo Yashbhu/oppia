@@ -28,7 +28,7 @@ if (AppConstants.DEV_MODE) {
   soundfontPath = '/build/midi/examples/soundfont/';
 }
 
-export function loadPianoSoundfont(): Promise<void> {
+export const loadPianoSoundfont = (): Promise<void> => {
   return new Promise((resolve, reject) => {
     MIDI.loadPlugin({
       soundfontUrl: soundfontPath,
@@ -37,4 +37,4 @@ export function loadPianoSoundfont(): Promise<void> {
       onerror: reject,
     });
   });
-}
+};

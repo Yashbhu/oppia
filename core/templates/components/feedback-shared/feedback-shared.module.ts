@@ -20,7 +20,7 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
 import {FeedbackEmptyStateComponent} from './feedback-empty-state/feedback-empty-state.component';
 import {FeedbackFilterBarComponent} from './feedback-filter-bar/feedback-filter-bar.component';
 import {FeedbackTableComponent} from './feedback-table/feedback-table.component';
@@ -29,7 +29,7 @@ import {FeedbackDetailPageComponent} from './feedback-detail-page/feedback-detai
 import {FeedbackDetailSectionComponent} from './feedback-detail-page/feedback-detail-section/feedback-detail-section.component';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, SharedComponentsModule],
+  imports: [CommonModule, FormsModule, BaseModule],
   declarations: [
     FeedbackEmptyStateComponent,
     FeedbackFilterBarComponent,

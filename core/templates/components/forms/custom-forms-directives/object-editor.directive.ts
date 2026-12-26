@@ -29,7 +29,7 @@
 import {
   AfterViewInit,
   Component,
-  ComponentFactoryResolver,
+  Compiler,
   EventEmitter,
   forwardRef,
   Input,
@@ -49,112 +49,23 @@ import {
   ValidationErrors,
   Validator,
 } from '@angular/forms';
-import {AlgebraicExpressionEditorComponent} from 'objects/templates/algebraic-expression-editor.component';
-import {BooleanEditorComponent} from 'objects/templates/boolean-editor.component';
-import {CodeStringEditorComponent} from 'objects/templates/code-string-editor.component';
-import {CoordTwoDimEditorComponent} from 'objects/templates/coord-two-dim-editor.component';
-import {AllowedVariablesEditorComponent} from 'objects/templates/allowed-variables-editor.component';
-import {DragAndDropPositiveIntEditorComponent} from 'objects/templates/drag-and-drop-positive-int-editor.component';
-import {FilepathEditorComponent} from 'objects/templates/filepath-editor.component';
-import {FractionEditorComponent} from 'objects/templates/fraction-editor.component';
-import {GraphEditorComponent} from 'objects/templates/graph-editor.component';
-import {HtmlEditorComponent} from 'objects/templates/html-editor.component';
-import {ImageWithRegionsEditorComponent} from 'objects/templates/image-with-regions-editor.component';
-import {ListOfSetsOfTranslatableHtmlContentIdsEditorComponent} from 'objects/templates/list-of-sets-of-translatable-html-content-ids-editor.component';
-import {ListOfTabsEditorComponent} from 'objects/templates/list-of-tabs-editor.component';
-import {ListOfUnicodeStringEditorComponent} from 'objects/templates/list-of-unicode-string-editor.component';
-import {MathEquationEditorComponent} from 'objects/templates/math-equation-editor.component';
-import {MathExpressionContentEditorComponent} from 'objects/templates/math-expression-content-editor.component';
-import {MusicPhraseEditorComponent} from 'objects/templates/music-phrase-editor.component';
-import {NonnegativeIntEditorComponent} from 'objects/templates/nonnegative-int-editor.component';
-import {NormalizedStringEditorComponent} from 'objects/templates/normalized-string-editor.component';
-import {NumberWithUnitsEditorComponent} from 'objects/templates/number-with-units-editor.component';
-import {NumericExpressionEditorComponent} from 'objects/templates/numeric-expression-editor.component';
-import {ParameterNameEditorComponent} from 'objects/templates/parameter-name-editor.component';
-import {PositionOfTermsEditorComponent} from 'objects/templates/position-of-terms-editor.component';
-import {PositiveIntEditorComponent} from 'objects/templates/positive-int-editor.component';
-import {RatioExpressionEditorComponent} from 'objects/templates/ratio-expression-editor.component';
-import {RealEditorComponent} from 'objects/templates/real-editor.component';
-import {SanitizedUrlEditorComponent} from 'objects/templates/sanitized-url-editor.component';
-import {SetOfAlgebraicIdentifierEditorComponent} from 'objects/templates/set-of-algebraic-identifier-editor.component';
-import {SetOfTranslatableHtmlContentIdsEditorComponent} from 'objects/templates/set-of-translatable-html-content-ids-editor.component';
-import {SetOfUnicodeStringEditorComponent} from 'objects/templates/set-of-unicode-string-editor.component';
-import {SkillSelectorEditorComponent} from 'objects/templates/skill-selector-editor.component';
-import {SubtitledHtmlEditorComponent} from 'objects/templates/subtitled-html-editor.component';
-import {SubtitledUnicodeEditorComponent} from 'objects/templates/subtitled-unicode-editor.component';
-import {SvgEditorComponent} from 'objects/templates/svg-editor.component';
-import {TranslatableHtmlContentIdEditorComponent} from 'objects/templates/translatable-html-content-id.component';
-import {TranslatableSetOfNormalizedStringEditorComponent} from 'objects/templates/translatable-set-of-normalized-string-editor.component';
-import {TranslatableSetOfUnicodeStringEditorComponent} from 'objects/templates/translatable-set-of-unicode-string-editor.component';
-import {UnicodeStringEditorComponent} from 'objects/templates/unicode-string-editor.component';
-import {IntEditorComponent} from 'objects/templates/int-editor.component';
 import {LoggerService} from 'services/contextual/logger.service';
 import {ComponentRef} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {SchemaDefaultValue} from 'services/schema-default-value.service';
-const EDITORS = {
-  'algebraic-expression': AlgebraicExpressionEditorComponent,
-  boolean: BooleanEditorComponent,
-  'code-string': CodeStringEditorComponent,
-  'coord-two-dim': CoordTwoDimEditorComponent,
-  'allowed-variables': AllowedVariablesEditorComponent,
-  'drag-and-drop-positive-int': DragAndDropPositiveIntEditorComponent,
-  filepath: FilepathEditorComponent,
-  fraction: FractionEditorComponent,
-  graph: GraphEditorComponent,
-  html: HtmlEditorComponent,
-  'image-with-regions': ImageWithRegionsEditorComponent,
-  int: IntEditorComponent,
-  'list-of-sets-of-translatable-html-content-ids':
-    ListOfSetsOfTranslatableHtmlContentIdsEditorComponent,
-  'list-of-tabs': ListOfTabsEditorComponent,
-  'list-of-unicode-string': ListOfUnicodeStringEditorComponent,
-  'math-equation': MathEquationEditorComponent,
-  'math-expression-content': MathExpressionContentEditorComponent,
-  'set-of-unicode-string': SetOfUnicodeStringEditorComponent,
-  'music-phrase': MusicPhraseEditorComponent,
-  'number-with-units': NumberWithUnitsEditorComponent,
-  'nonnegative-int': NonnegativeIntEditorComponent,
-  'normalized-string': NormalizedStringEditorComponent,
-  'numeric-expression': NumericExpressionEditorComponent,
-  'parameter-name': ParameterNameEditorComponent,
-  'position-of-terms': PositionOfTermsEditorComponent,
-  'positive-int': PositiveIntEditorComponent,
-  'ratio-expression': RatioExpressionEditorComponent,
-  real: RealEditorComponent,
-  'sanitized-url': SanitizedUrlEditorComponent,
-  'set-of-algebraic-identifier': SetOfAlgebraicIdentifierEditorComponent,
-  'set-of-translatable-html-content-ids':
-    SetOfTranslatableHtmlContentIdsEditorComponent,
-  'skill-selector': SkillSelectorEditorComponent,
-  'subtitled-html': SubtitledHtmlEditorComponent,
-  'subtitled-unicode': SubtitledUnicodeEditorComponent,
-  svg: SvgEditorComponent,
-  'translatable-html-content-id': TranslatableHtmlContentIdEditorComponent,
-  'translatable-set-of-normalized-string':
-    TranslatableSetOfNormalizedStringEditorComponent,
-  'translatable-set-of-unicode-string':
-    TranslatableSetOfUnicodeStringEditorComponent,
-  'unicode-string': UnicodeStringEditorComponent,
-  // The 'unknown' type is used here because each editor component in the
-  // EDITORS mapping has a different type for its 'value' property.
-  // Since this mapping contains all possible editors, we use 'unknown' to
-  // represent the generic type of the 'ObjectEditor' instance.
-} as unknown as Record<string, Type<ObjectEditor<unknown>>>;
-
 interface AngularJSFormController {
   $setValidity: (errorKey: string, isValid: boolean) => void;
 }
 
-interface ObjectEditor<T = SchemaDefaultValue> {
+interface ObjectEditor {
   alwaysEditable?: boolean;
   initArgs?: SchemaDefaultValue;
   isEditable?: boolean;
   modalId?: symbol;
   objType?: string;
   schema?: SchemaDefaultValue;
-  value?: T;
-  valueChanged?: EventEmitter<T>;
+  value?: SchemaDefaultValue;
+  valueChanged?: EventEmitter<SchemaDefaultValue>;
   validityChange?: EventEmitter<Record<string, boolean>>;
   ngOnChanges?: (changes: SimpleChanges) => void;
 }
@@ -215,10 +126,7 @@ export class ObjectEditorComponent
   }
 
   @Output() valueChange = new EventEmitter();
-  // 'unknown' is used because the specific editor component (e.g.,
-  // BooleanEditorComponent) is determined at runtime, and each editor has
-  // a different 'value' property type.
-  componentRef!: ComponentRef<ObjectEditor<unknown>>;
+  componentRef?: ComponentRef<ObjectEditor>;
   componentSubscriptions = new Subscription();
   onChange: (_: SchemaDefaultValue) => void = () => {};
   onTouch!: () => void;
@@ -252,11 +160,15 @@ export class ObjectEditorComponent
 
   constructor(
     private loggerService: LoggerService,
-    private componentFactoryResolver: ComponentFactoryResolver,
+    private compiler: Compiler,
     private viewContainerRef: ViewContainerRef
   ) {}
 
-  ngAfterViewInit(): void {
+  loadEditors(): Promise<typeof import('objects/object-components.module')> {
+    return import('objects/object-components.module');
+  }
+
+  async ngAfterViewInit(): Promise<void> {
     const editorName = this.objType
       .replace(/([a-z])([A-Z])/g, '$1-$2')
       .toLowerCase();
@@ -266,28 +178,31 @@ export class ObjectEditorComponent
     ) {
       throw new Error('\nProvided initArgs: ' + this.initArgs);
     }
-    if (EDITORS.hasOwnProperty(editorName)) {
-      if (
-        editorName === 'list-of-sets-of-translatable-html-content-ids' &&
-        !this.initArgs
-      ) {
-        throw new Error('\nProvided initArgs: ' + this.initArgs);
-      }
+    // These editors depend on drawing, map and formula libraries. Most
+    // forms only use built-in schema fields and never need this module.
+    const editors = await this.loadEditors().catch(() => null);
+    if (this.componentSubscriptions.closed) {
+      return;
+    }
+    if (!editors) {
+      this.componentErrors.editorLoadFailed = false;
+      this.onValidatorChange();
+      this.loggerService.error('Could not load the object editor.');
+      return;
+    }
+    const {ObjectComponentsModule, OBJECT_EDITORS} = editors;
+    if (Object.prototype.hasOwnProperty.call(OBJECT_EDITORS, editorName)) {
+      const moduleRef = this.compiler
+        .compileModuleSync(ObjectComponentsModule)
+        .create(this.viewContainerRef.injector);
+      this.componentSubscriptions.add(() => moduleRef.destroy());
       const componentFactory =
-        this.componentFactoryResolver.resolveComponentFactory(
-          EDITORS[editorName as keyof typeof EDITORS]
+        moduleRef.componentFactoryResolver.resolveComponentFactory(
+          OBJECT_EDITORS[editorName] as Type<ObjectEditor>
         );
       this.viewContainerRef.clear();
-      // ObjectEditor type is used to access the instance of the component
-      // created. The 'unknown' type is used because the specific editor
-      // component is only determined at runtime based on the 'objType'
-      // input (e.g., 'Boolean' results in BooleanEditorComponent).
-      // Since each editor expects a different value type, 'unknown' is
-      // used for the generic parameter of 'ObjectEditor'.
       const componentRef =
-        this.viewContainerRef.createComponent<ObjectEditor<unknown>>(
-          componentFactory
-        );
+        this.viewContainerRef.createComponent(componentFactory);
 
       const instance = componentRef.instance;
       instance.alwaysEditable = this.alwaysEditable;
@@ -314,7 +229,7 @@ export class ObjectEditorComponent
               this.value = [...newValue];
               return;
             }
-            this.value = newValue as SchemaDefaultValue;
+            this.value = newValue;
           })
         );
       }
@@ -364,8 +279,7 @@ export class ObjectEditorComponent
   }
 
   ngOnDestroy(): void {
-    this.componentSubscriptions.unsubscribe();
     this.viewContainerRef.clear();
-    this.componentRef.changeDetectorRef.detach();
+    this.componentSubscriptions.unsubscribe();
   }
 }
