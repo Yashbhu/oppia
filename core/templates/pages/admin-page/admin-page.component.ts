@@ -25,6 +25,7 @@ import {
 import {AppConstants} from 'app.constants';
 import {WindowRef} from 'services/contextual/window-ref.service';
 import type {AdminPlatformParametersTabComponent} from './platform-parameters-tab/admin-platform-parameters-tab.component';
+import type {AdminPlatformParametersTabModule} from './platform-parameters-tab/admin-platform-parameters-tab.module';
 import {AdminRouterService} from './services/admin-router.service';
 
 @Component({
@@ -37,7 +38,9 @@ export class AdminPageComponent {
   inDevMode = AppConstants.DEV_MODE;
   adminPageTabChange: EventEmitter<string> = new EventEmitter();
 
-  readonly loadPlatformParametersTab = () =>
+  readonly loadPlatformParametersTab = (): Promise<
+    typeof AdminPlatformParametersTabModule
+  > =>
     import(
       './platform-parameters-tab/admin-platform-parameters-tab.module'
     ).then(module => module.AdminPlatformParametersTabModule);

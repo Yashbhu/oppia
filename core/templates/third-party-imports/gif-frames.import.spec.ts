@@ -19,7 +19,7 @@
 import {GifFramesService} from './gif-frames.import';
 
 describe('GifFramesService', () => {
-  it('decodes a single pixel GIF into a canvas', async () => {
+  it('should decode a single pixel GIF into a canvas', async () => {
     const frames = await new GifFramesService().getFrames({
       url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAkQBADs=',
       frames: 'all',
