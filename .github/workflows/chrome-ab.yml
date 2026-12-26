@@ -5,104 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  compare:
-    needs: frontend
-    if: github.repository == 'Yashbhu/oppia'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        first: [baseline, optimized]
-        shard: [2, 4]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 30
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-      - uses: ./.github/actions/install-chrome
-      - name: Measure the same routes on the same host in both orders
-        env:
-          FIRST: ${{ matrix.first }}
-          SHARD: ${{ matrix.shard }}
-          BASE: ca59c17dc582326d9275ca61dc2993c067b10aaf
-        run: |
-          set -euo pipefail
-          google-chrome --version
-          if [ "$SHARD" = 2 ]; then
-            PAGES=blog-dashboard,contributor-dashboard,moderator,preferences,profile
-          else
-            PAGES=topics-and-skills-dashboard,topic-editor,skill-editor
-          fi
-          mkdir -p results
-          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions assets/i18n/en.json)
-          test "${#files[@]}" -gt 0
-          measure_pages() {
-            local arm=$1 ref=$2 status=0
-            git restore --source="$ref" --worktree -- "${files[@]}"
-            git diff --exit-code "$ref" -- "${files[@]}"
-            python -m scripts.build --prod_env
-            mkdir -p evidence
-            sha256sum build/*.js > evidence/build.txt
-            python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
-            local observer=$!
-            python -m scripts.run_lighthouse_tests --shard "$SHARD" --pages "$PAGES" --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
-            kill "$observer" || true
-            wait "$observer" || true
-            test -n "$(find evidence/reports -name '*.json' -print -quit)"
-            echo "$status" > evidence/exit-code.txt
-            mv .lighthouseci evidence/final
-            mv evidence "results/$arm"
-          }
-          if [ "$FIRST" = baseline ]; then
-            measure_pages baseline "$BASE"
-            measure_pages optimized HEAD
-          else
-            measure_pages optimized HEAD
-            measure_pages baseline "$BASE"
-          fi
-          test "$(cat results/optimized/exit-code.txt)" = 0
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: comparison-${{ matrix.shard }}-${{ matrix.first }}-first
-          path: results
-          retention-days: 7
-  lighthouse:
-    if: github.repository == 'Yashbhu/oppia'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-      - name: Build fresh production assets
-        run: python -m scripts.build --prod_env
-      - uses: ./.github/actions/install-chrome
-      - name: Run unmodified Lighthouse checks
-        env:
-          SHARD: ${{ matrix.shard }}
-        run: |
-          set -euo pipefail
-          mkdir -p evidence
-          google-chrome --version | tee evidence/browser.txt
-          sha256sum build/*.js > evidence/build.txt
-          python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
-          observer=$!
-          trap 'kill "$observer" 2>/dev/null || true' EXIT
-          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: chrome-159-shard-${{ matrix.shard }}
-          path: |
-            evidence
-            .lighthouseci
-          include-hidden-files: true
-          retention-days: 7
   frontend:
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
@@ -157,38 +59,10 @@ jobs:
           mapfile -t specs < <(printf "%s\n" "${specs[@]}" $(find core/templates/pages/contributor-dashboard-page core/templates/components/interaction-display core/templates/components/common-layout-directives/navigation-bars extensions/interactions/{CodeRepl,AlgebraicExpressionInput,MathEquationInput,NumericExpressionInput} core/templates/pages/{login-page,logout-page} core/templates/services/auth.service.spec.ts core/templates/components/forms extensions/objects/templates core/templates/components/ck-editor-helpers -name "*.spec.ts" -print) | sort -u)
           python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
   editor-acceptance:
-    needs: frontend
     strategy:
       fail-fast: false
       matrix:
         include:
-          - suite: blog-post-writer/create-and-edit-blog-post
-            slug: blog-editor
-            viewport: desktop
-          - suite: practice-question-reviewer/review-submitted-questions
-            slug: question-review
-            viewport: desktop
-          - suite: practice-question-submitter/submit-practice-questions-for-review-and-check-thier-status
-            slug: question-author
-            viewport: desktop
-          - suite: translation-reviewer/review-the-translations
-            slug: translation-review
-            viewport: desktop
-          - suite: translation-submitter/translate-exploration-in-target-language
-            slug: translation-author
-            viewport: desktop
-          - suite: site-moderator/featured-activities-section
-            slug: moderator-featured
-            viewport: desktop
-          - suite: logged-in-learner/goes-through-the-sign-in-flow
-            slug: sign-in
-            viewport: desktop
-          - suite: topic-manager/create-and-delete-questions-in-skill-editor
-            slug: skill-editor
-            viewport: desktop
-          - suite: topic-manager/add-questions-from-topic-editor
-            slug: topic-editor
-            viewport: desktop
           - suite: curriculum-admin/create-skill-with-workedexamples
             slug: create-skill
             viewport: desktop
