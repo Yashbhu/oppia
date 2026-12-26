@@ -30,7 +30,6 @@ import {CustomFormsComponentsModule} from './forms/custom-forms-directives/custo
 import {DynamicContentModule} from './interaction-display/dynamic-content.module';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MaterialModule} from 'modules/material.module';
-import {ObjectComponentsModule} from '../../../extensions/objects/object-components.module';
 import {SharedFormsModule} from './forms/shared-forms.module';
 import {RecommendationsModule} from './recommendations/recommendations.module';
 import {ActivitySummaryTilesModule} from './summary-tile/activity-summary-tiles.module';
@@ -241,7 +240,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DynamicContentModule,
     FormsModule,
     ReactiveFormsModule,
-    ObjectComponentsModule,
     OppiaCkEditor4Module,
     OppiaCkEditorCopyToolBarModule,
     RichTextComponentsModule,
@@ -450,7 +448,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NgBootstrapModule,
     CheckpointCelebrationFooterComponent,
     RichTextComponentsModule,
-    ObjectComponentsModule,
     OppiaCkEditor4Module,
     OppiaCkEditorCopyToolBarModule,
     SharedFormsModule,
