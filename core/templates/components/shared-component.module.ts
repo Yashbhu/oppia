@@ -161,7 +161,6 @@ import {DynamicComponentModule} from '../../../extensions/value_generators/templ
 import {ThanksForDonatingModalComponent} from 'pages/donate-page/thanks-for-donating-modal.component';
 import {DonationBoxComponent} from 'pages/donate-page/donation-box/donation-box.component';
 import {DonationBoxModalComponent} from 'pages/donate-page/donation-box/donation-box-modal.component';
-import {RteHelperModalComponent} from '../services/rte-helper-modal.component';
 import {DirectivesModule} from 'directives/directives.module';
 import {PreviewSummaryTileModalComponent} from 'pages/exploration-editor-page/settings-tab/templates/preview-summary-tile-modal.component';
 import {LostChangesModalComponent} from 'pages/exploration-editor-page/modal-templates/lost-changes-modal.component';
@@ -346,7 +345,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     OppiaVisualizationFrequencyTableComponent,
     ComponentOverviewComponent,
     VisualizationSortedTilesComponent,
-    RteHelperModalComponent,
     TranslationModalComponent,
     ExplorationSaveModalComponent,
     ConfirmDiscardChangesModalComponent,
@@ -505,7 +503,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ComponentOverviewComponent,
     TranslateModule,
     VisualizationSortedTilesComponent,
-    RteHelperModalComponent,
     TranslationModalComponent,
     ExplorationTitleEditorComponent,
     ExplorationObjectiveEditorComponent,
