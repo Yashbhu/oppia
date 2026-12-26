@@ -66,10 +66,10 @@
   </div>
 
   <div *ngIf="getActiveTabName() === 'questions'">
-    <oppia-questions-tab></oppia-questions-tab>
+    <oppia-lazy-tab [loadTab]="loadQuestionsTab"></oppia-lazy-tab>
   </div>
 
   <div *ngIf="getActiveTabName() === 'preview'">
-    <oppia-skill-preview-tab></oppia-skill-preview-tab>
+    <oppia-lazy-tab [loadTab]="loadPreviewTab"></oppia-lazy-tab>
   </div>
 </div>

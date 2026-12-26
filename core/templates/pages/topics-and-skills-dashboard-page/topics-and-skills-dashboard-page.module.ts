@@ -17,7 +17,7 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {CurriculumEditorModule} from 'components/curriculum-editor.module';
 import {RouterModule} from '@angular/router';
 
 import {SelectTopicsComponent} from './topic-selector/select-topics.component';
@@ -28,7 +28,6 @@ import {TopicsListComponent} from './topics-list/topics-list.component';
 import {DeleteTopicModalComponent} from './modals/delete-topic-modal.component';
 import {AssignSkillToTopicModalComponent} from './modals/assign-skill-to-topic-modal.component';
 import {MergeSkillModalComponent} from 'components/skill-selector/merge-skill-modal.component';
-import {DynamicContentModule} from 'components/interaction-display/dynamic-content.module';
 import {TopicsAndSkillsDashboardPageComponent} from './topics-and-skills-dashboard-page.component';
 import {FormsModule} from '@angular/forms';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
@@ -44,8 +43,7 @@ import {RteHelperService} from 'services/rte-helper.service';
 
 @NgModule({
   imports: [
-    SharedComponentsModule,
-    DynamicContentModule,
+    CurriculumEditorModule,
     FormsModule,
     MatProgressSpinnerModule,
     ToastrModule.forRoot(toastrConfig),

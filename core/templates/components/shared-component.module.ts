@@ -18,6 +18,7 @@
 import 'zone.js';
 
 // Modules.
+import {CurriculumEditorModule} from './curriculum-editor.module';
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {CustomFormsComponentsModule} from './forms/custom-forms-directives/custom-form-components.module';
@@ -44,26 +45,17 @@ import {CheckpointCelebrationModalComponent} from './checkpoint-celebration-moda
 import {BackgroundBannerModule} from './common-layout-directives/common-elements/background-banner.module';
 import {KeyboardShortcutHelpModalComponent} from 'components/keyboard-shortcut-help/keyboard-shortcut-help-modal.component';
 import {StateSkillEditorComponent} from 'components/state-editor/state-skill-editor/state-skill-editor.component';
-import {SelectSkillModalComponent} from './skill-selector/select-skill-modal.component';
-import {SkillSelectorComponent} from './skill-selector/skill-selector.component';
 import {ProfileLinkImageComponent} from 'components/profile-link-directives/profile-link-image.component';
 import {ProfileLinkTextComponent} from 'components/profile-link-directives/profile-link-text.component';
 import {AudioFileUploaderComponent} from './forms/custom-forms-directives/audio-file-uploader.component';
-import {ThumbnailDisplayComponent} from './forms/custom-forms-directives/thumbnail-display.component';
 import {SkillMasteryViewerComponent} from './skill-mastery/skill-mastery.component';
 import {TakeBreakModalComponent} from 'pages/exploration-player-page/new-lesson-player/conversation-skin-components/conversation-display-components/take-break-modal.component';
-import {TopicsAndSkillsDashboardNavbarBreadcrumbComponent} from 'pages/topics-and-skills-dashboard-page/navbar/topics-and-skills-dashboard-navbar-breadcrumb.component';
 import {ThreadTableComponent} from 'pages/exploration-editor-page/feedback-tab/thread-table/thread-table.component';
-import {SummaryListHeaderComponent} from './state-directives/answer-group-editor/summary-list-header.component';
 import {OutcomeEditorComponent} from './state-directives/outcome-editor/outcome-editor.component';
 import {OutcomeFeedbackEditorComponent} from './state-directives/outcome-editor/outcome-feedback-editor.component';
 import {OnScreenKeyboardComponent} from './on-screen-keyboard/on-screen-keyboard.component';
-import {RubricsEditorComponent} from './rubrics-editor/rubrics-editor.component';
-import {CreateNewSkillModalComponent} from 'pages/topics-and-skills-dashboard-page/modals/create-new-skill-modal.component';
 import {CreateActivityModalComponent} from 'pages/creator-dashboard-page/modal-templates/create-activity-modal.component';
 import {UploadActivityModalComponent} from 'pages/creator-dashboard-page/modal-templates/upload-activity-modal.component';
-import {ThumbnailUploaderComponent} from './forms/custom-forms-directives/thumbnail-uploader.component';
-import {EditThumbnailModalComponent} from './forms/custom-forms-directives/edit-thumbnail-modal.component';
 import {CorrectnessFooterComponent} from 'pages/exploration-player-page/current-lesson-player/layout-directives/correctness-footer.component';
 import {ContinueButtonComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/continue-button.component';
 import {DeleteInteractionModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/delete-interaction-modal.component';
@@ -72,17 +64,12 @@ import {DeleteLastHintModalComponent} from 'pages/exploration-editor-page/editor
 import {DeleteSolutionModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/delete-solution-modal.component';
 import {ProgressNavComponent} from 'pages/exploration-player-page/current-lesson-player/layout-directives/progress-nav.component';
 import {QuestionDifficultySelectorComponent} from './question-difficulty-selector/question-difficulty-selector.component';
-import {PreviewThumbnailComponent} from 'pages/topic-editor-page/modal-templates/preview-thumbnail.component';
 import {InputResponsePairComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/input-response-pair.component';
-import {ImageUploaderComponent} from './forms/custom-forms-directives/image-uploader.component';
-import {ImageUploaderModalComponent} from './forms/custom-forms-directives/image-uploader-modal.component';
 import {ExplorationFooterComponent} from 'pages/exploration-player-page/current-lesson-player/layout-directives/exploration-footer.component';
 import {DisplaySolutionModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-solution-modal.component';
 import {DisplaySolutionInterstititalModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-solution-interstitial-modal.component';
 import {DisplayHintModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-hint-modal.component';
 import {HintAndSolutionButtonsComponent} from './button-directives/hint-and-solution-buttons.component';
-import {FilteredChoicesFieldComponent} from './filter-fields/filtered-choices-field/filtered-choices-field.component';
-import {MultiSelectionFieldComponent} from './filter-fields/multi-selection-field/multi-selection-field.component';
 import {ScoreRingComponent} from './score-ring/score-ring.component';
 import {CompletionGraphComponent} from './statistics-directives/completion-graph.component';
 import {TutorCardComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/tutor-card.component';
@@ -90,7 +77,6 @@ import {ContentLanguageSelectorComponent} from 'pages/exploration-player-page/cu
 import {RatingDisplayComponent} from './ratings/rating-display/rating-display.component';
 import {SupplementalCardComponent} from 'pages/exploration-player-page/new-lesson-player/conversation-skin-components/supplemental-card.component';
 import {AddOrUpdateSolutionModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/add-or-update-solution-modal.component';
-import {SavePendingChangesModalComponent} from './save-pending-changes/save-pending-changes-modal.component';
 import {AddHintModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/add-hint-modal.component';
 import {QuestionMisconceptionSelectorComponent} from './question-directives/question-misconception-selector/question-misconception-selector.component';
 import {ConversationSkinComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/conversation-skin.component';
@@ -99,7 +85,6 @@ import {EndChapterConfettiComponent} from 'pages/exploration-player-page/current
 import {RatingsAndRecommendationsComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/ratings-and-recommendations.component';
 import {LearnerAnswerInfoCard} from 'pages/exploration-player-page/current-lesson-player/learner-experience/learner-answer-info-card.component';
 import {FeedbackPopupComponent} from 'pages/exploration-player-page/current-lesson-player/layout-directives/feedback-popup.component';
-import {ConfirmQuestionExitModalComponent} from './question-directives/modal-templates/confirm-question-exit-modal.component';
 import {QuestionsOpportunitiesSelectDifficultyModalComponent} from 'pages/topic-editor-page/modal-templates/questions-opportunities-select-difficulty-modal.component';
 import {QuestionsListSelectSkillAndDifficultyModalComponent} from 'pages/topic-editor-page/modal-templates/questions-list-select-skill-and-difficulty-modal.component';
 import {QuestionEditorSaveModalComponent} from './question-directives/modal-templates/question-editor-save-modal.component';
@@ -107,7 +92,6 @@ import {HintEditorComponent} from 'components/state-directives/hint-editor/hint-
 import {ResponseHeaderComponent} from './state-directives/response-header/response-header.component';
 import {StateContentEditorComponent} from './state-editor/state-content-editor/state-content-editor.component';
 import {StateHintsEditorComponent} from 'components/state-editor/state-hints-editor/state-hints-editor.component';
-import {ReviewMaterialEditorComponent} from './review-material-editor/review-material-editor.component';
 import {ConfirmLeaveModalComponent} from 'pages/exploration-editor-page/modal-templates/confirm-leave-modal.component';
 import {CustomizeInteractionModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/customize-interaction-modal.component';
 import {TagMisconceptionModalComponent} from './question-directives/question-misconception-editor/tag-misconception-modal-component';
@@ -169,8 +153,6 @@ import {StringUtilityPipesModule} from 'filters/string-utility-filters/string-ut
 // Services.
 
 // Miscellaneous.
-import {StaleTabInfoModalComponent} from './stale-tab-info/stale-tab-info-modal.component';
-import {UnsavedChangesStatusInfoModalComponent} from './unsaved-changes-status-info/unsaved-changes-status-info-modal.component';
 import {NgbModalModule} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateModule} from '@ngx-translate/core';
 import {ComponentOverviewComponent} from './copy-url/copy-url.component';
@@ -181,7 +163,6 @@ import {DonationBoxComponent} from 'pages/donate-page/donation-box/donation-box.
 import {DonationBoxModalComponent} from 'pages/donate-page/donation-box/donation-box-modal.component';
 import {RteHelperModalComponent} from '../services/rte-helper-modal.component';
 import {DirectivesModule} from 'directives/directives.module';
-import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-editor.component';
 import {PreviewSummaryTileModalComponent} from 'pages/exploration-editor-page/settings-tab/templates/preview-summary-tile-modal.component';
 import {LostChangesModalComponent} from 'pages/exploration-editor-page/modal-templates/lost-changes-modal.component';
 import {ChangesInHumanReadableFormComponent} from 'pages/exploration-editor-page/changes-in-human-readable-form/changes-in-human-readable-form.component';
@@ -213,6 +194,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
 
 @NgModule({
   imports: [
+    CurriculumEditorModule,
     BackgroundBannerModule,
     BaseModule,
     CommonModule,
@@ -253,7 +235,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NewCorrectnessFooterComponent,
     CheckpointCelebrationFooterComponent,
     ConfirmLeaveModalComponent,
-    ConfirmQuestionExitModalComponent,
     ContinueButtonComponent,
     ContentLanguageSelectorComponent,
     ConversationSkinComponent,
@@ -270,7 +251,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NewEndChapterConfettiComponent,
     PlayerHeaderComponent,
     LessonExitModalComponent,
-    CreateNewSkillModalComponent,
     CreateActivityModalComponent,
     CustomizeInteractionModalComponent,
     DeleteAnswerGroupModalComponent,
@@ -285,7 +265,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DisplayHintModalComponent,
     DisplayNewHintModalComponent,
     ExplorationFooterComponent,
-    FilteredChoicesFieldComponent,
     FeedbackPopupComponent,
     CheckpointCelebrationModalComponent,
     HintAndSolutionButtonsComponent,
@@ -293,11 +272,8 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     HintEditorComponent,
     InputResponsePairComponent,
     NewInputResponsePairComponent,
-    ImageUploaderComponent,
-    ImageUploaderModalComponent,
     KeyboardShortcutHelpModalComponent,
     LearnerAnswerInfoCard,
-    MultiSelectionFieldComponent,
     OnScreenKeyboardComponent,
     OutcomeDestinationEditorComponent,
     OutcomeIfStuckDestinationEditorComponent,
@@ -312,29 +288,20 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RatingsAndRecommendationsComponent,
     NewRatingsAndRecommendationsComponent,
     ResponseHeaderComponent,
-    RubricsEditorComponent,
     ScoreRingComponent,
-    SelectSkillModalComponent,
     ShareLessonModalComponent,
-    SkillSelectorComponent,
     SkillMasteryViewerComponent,
     StateContentEditorComponent,
     StateHintsEditorComponent,
     StateSkillEditorComponent,
-    SummaryListHeaderComponent,
     TakeBreakModalComponent,
-    ThumbnailUploaderComponent,
-    EditThumbnailModalComponent,
     SupplementalCardComponent,
     ThanksForDonatingModalComponent,
     DonationBoxComponent,
     DonationBoxModalComponent,
-    ThumbnailDisplayComponent,
     ThreadTableComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     TutorCardComponent,
     UploadActivityModalComponent,
-    PreviewThumbnailComponent,
     AddOrUpdateSolutionModalComponent,
     QuestionMisconceptionSelectorComponent,
     QuestionsOpportunitiesSelectDifficultyModalComponent,
@@ -343,18 +310,14 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DeleteHintModalComponent,
     DeleteLastHintModalComponent,
     DeleteSolutionModalComponent,
-    SavePendingChangesModalComponent,
     AddHintModalComponent,
     AddOutcomeModalComponent,
-    ReviewMaterialEditorComponent,
     TagMisconceptionModalComponent,
     QuestionMisconceptionEditorComponent,
     SolutionEditor,
     SolutionExplanationEditor,
     StateSolutionEditorComponent,
     StateInteractionEditorComponent,
-    StaleTabInfoModalComponent,
-    UnsavedChangesStatusInfoModalComponent,
     TrainingPanelComponent,
     TrainingModalComponent,
     TrainingDataEditorPanelComponent,
@@ -385,7 +348,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     VisualizationSortedTilesComponent,
     RteHelperModalComponent,
     TranslationModalComponent,
-    UrlFragmentEditorComponent,
     ExplorationSaveModalComponent,
     ConfirmDiscardChangesModalComponent,
     EditorReloadingModalComponent,
@@ -409,6 +371,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
   ],
 
   exports: [
+    CurriculumEditorModule,
     // Modules.
     BackgroundBannerModule,
     BaseModule,
@@ -434,7 +397,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     CorrectnessFooterComponent,
     NewCorrectnessFooterComponent,
     ConfirmLeaveModalComponent,
-    ConfirmQuestionExitModalComponent,
     ProgressTrackerComponent,
     CheckpointBarComponent,
     ContinueButtonComponent,
@@ -450,7 +412,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NewEndChapterCheckMarkComponent,
     EndChapterConfettiComponent,
     NewEndChapterConfettiComponent,
-    CreateNewSkillModalComponent,
     PlayerHeaderComponent,
     CreateActivityModalComponent,
     CustomizeInteractionModalComponent,
@@ -469,22 +430,16 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     FeedbackPopupComponent,
     CheckpointCelebrationModalComponent,
     LearnerAnswerInfoCard,
-    MultiSelectionFieldComponent,
-    FilteredChoicesFieldComponent,
     HintAndSolutionButtonsComponent,
     HintEditorComponent,
     InputResponsePairComponent,
     NewInputResponsePairComponent,
-    ImageUploaderComponent,
-    ImageUploaderModalComponent,
     ProfileLinkImageComponent,
     ProfileLinkTextComponent,
-    PreviewThumbnailComponent,
     RatingDisplayComponent,
     RatingsAndRecommendationsComponent,
     NewRatingsAndRecommendationsComponent,
     ResponseHeaderComponent,
-    RubricsEditorComponent,
     OnScreenKeyboardComponent,
     OutcomeDestinationEditorComponent,
     OutcomeIfStuckDestinationEditorComponent,
@@ -497,23 +452,15 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     QuestionEditorSaveModalComponent,
     ScoreRingComponent,
     StateSkillEditorComponent,
-    SelectSkillModalComponent,
     ShareLessonModalComponent,
-    SkillSelectorComponent,
-    SummaryListHeaderComponent,
     SupplementalCardComponent,
     TakeBreakModalComponent,
     ThreadTableComponent,
     ThanksForDonatingModalComponent,
     DonationBoxComponent,
     DonationBoxModalComponent,
-    ThumbnailDisplayComponent,
-    ThumbnailUploaderComponent,
-    EditThumbnailModalComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     TutorCardComponent,
     UploadActivityModalComponent,
-    SavePendingChangesModalComponent,
     AddOrUpdateSolutionModalComponent,
     AddOutcomeModalComponent,
     QuestionMisconceptionSelectorComponent,
@@ -523,7 +470,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DeleteHintModalComponent,
     DeleteLastHintModalComponent,
     DeleteSolutionModalComponent,
-    ReviewMaterialEditorComponent,
     TagMisconceptionModalComponent,
     QuestionMisconceptionEditorComponent,
     SolutionEditor,
@@ -561,7 +507,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     VisualizationSortedTilesComponent,
     RteHelperModalComponent,
     TranslationModalComponent,
-    UrlFragmentEditorComponent,
     ExplorationTitleEditorComponent,
     ExplorationObjectiveEditorComponent,
     ConfirmTranslationExitModalComponent,

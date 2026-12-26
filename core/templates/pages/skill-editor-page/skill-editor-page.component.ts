@@ -16,6 +16,8 @@
  * @fileoverview Component for the skill editor page.
  */
 
+import type {SkillPreviewTabModule} from './skill-preview-tab/skill-preview-tab.module';
+import type {SkillQuestionsTabModule} from './questions-tab/skill-questions-tab.module';
 import {Component, OnInit} from '@angular/core';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {SavePendingChangesModalComponent} from 'components/save-pending-changes/save-pending-changes-modal.component';
@@ -43,6 +45,16 @@ import {QuestionUndoRedoService} from 'domain/editor/undo_redo/question-undo-red
   styleUrls: ['./skill-editor-page.component.css'],
 })
 export class SkillEditorPageComponent implements OnInit {
+  readonly loadPreviewTab = (): Promise<typeof SkillPreviewTabModule> =>
+    import('./skill-preview-tab/skill-preview-tab.module').then(
+      module => module.SkillPreviewTabModule
+    );
+
+  readonly loadQuestionsTab = (): Promise<typeof SkillQuestionsTabModule> =>
+    import('./questions-tab/skill-questions-tab.module').then(
+      module => module.SkillQuestionsTabModule
+    );
+
   constructor(
     private bottomNavbarStatusService: BottomNavbarStatusService,
     private localStorageService: LocalStorageService,

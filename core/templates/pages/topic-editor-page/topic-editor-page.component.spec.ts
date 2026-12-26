@@ -33,6 +33,7 @@ import {
 } from '@angular/core/testing';
 import {TopicEditorRoutingService} from './services/topic-editor-routing.service';
 import {TopicEditorStateService} from './services/topic-editor-state.service';
+import {TopicQuestionsTabComponent} from './questions-tab/topic-questions-tab.component';
 import {TopicEditorPageComponent} from './topic-editor-page.component';
 import {UndoRedoService} from 'domain/editor/undo_redo/undo-redo.service';
 import {PageContextService} from 'services/page-context.service';
@@ -528,5 +529,10 @@ describe('Topic editor page', () => {
     component.confirmBeforeLeavingQuestions(runSpy);
 
     expect(runSpy).toHaveBeenCalled();
+  });
+
+  it('should load the questions tab with its own module', async () => {
+    const tabModule = await component.loadQuestionsTab();
+    expect(new tabModule().tab).toBe(TopicQuestionsTabComponent);
   });
 });
