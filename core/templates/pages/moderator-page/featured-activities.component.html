@@ -1,0 +1,16 @@
+<h3 class="e2e-test-featured-activities-header">Activities to feature in the library</h3>
+<br>
+<br>
+
+<schema-based-editor [schema]="page.getSchema()"
+                     [localValue]="page.displayedFeaturedActivityReferencesAsSchemaDefault"
+                     (localValueChange)="page.updateDisplayedFeaturedActivityReferences($event)">
+</schema-based-editor>
+<br>
+<br>
+
+<button class="btn btn-success"
+        (click)="page.saveFeaturedActivityReferences()"
+        [disabled]="page.isSaveFeaturedActivitiesButtonDisabled()">
+  Save Featured Activities
+</button>

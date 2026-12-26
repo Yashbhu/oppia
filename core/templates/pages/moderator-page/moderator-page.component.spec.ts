@@ -33,6 +33,7 @@ import {AlertsService} from 'services/alerts.service';
 import {DateTimeFormatService} from 'services/date-time-format.service';
 import {LoaderService} from 'services/loader.service';
 import {SchemaDefaultValue} from 'services/schema-default-value.service';
+import {FeaturedActivitiesComponent} from './featured-activities.component';
 import {ModeratorPageComponent} from './moderator-page.component';
 import {
   ActivityIdTypeDict,
@@ -160,6 +161,21 @@ describe('Moderator Page Component', () => {
     ) as jasmine.SpyObj<AlertsService>;
     moderatorPageBackendApiService = TestBed.inject(
       ModeratorPageBackendApiService
+    );
+  });
+
+  it('should preserve unsaved activities when the editor is reopened', async () => {
+    fixture.detectChanges();
+    const tabModule = await componentInstance.loadFeaturedActivities();
+    const Editor = new tabModule().tab;
+    const activities = [{type: 'exploration', id: 'exp1'}];
+    const firstTab = new Editor(componentInstance);
+    firstTab.page.updateDisplayedFeaturedActivityReferences(activities);
+    const reopenedTab = new Editor(componentInstance);
+
+    expect(Editor).toBe(FeaturedActivitiesComponent);
+    expect(reopenedTab.page.displayedFeaturedActivityReferences).toEqual(
+      activities
     );
   });
 

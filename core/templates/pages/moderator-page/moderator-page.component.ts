@@ -17,6 +17,7 @@
  */
 
 import {ChangeDetectorRef, Component} from '@angular/core';
+import type {FeaturedActivitiesModule} from './featured-activities.module';
 import {AppConstants} from 'app.constants';
 import {ThreadMessage} from 'domain/feedback_message/ThreadMessage.model';
 import {AlertsService} from 'services/alerts.service';
@@ -39,6 +40,13 @@ import {
   styleUrls: ['./moderator-page.component.css'],
 })
 export class ModeratorPageComponent {
+  readonly loadFeaturedActivities = (): Promise<
+    typeof FeaturedActivitiesModule
+  > =>
+    import('./featured-activities.module').then(
+      module => module.FeaturedActivitiesModule
+    );
+
   allCommits: CommitMessage[] = [];
   allFeedbackMessages: ThreadMessage[] = [];
   // Map of exploration ids to objects containing a single key: title.
