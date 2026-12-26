@@ -16,7 +16,12 @@
  * @fileoverview Component for the Base Transclusion Component.
  */
 
-import {ChangeDetectorRef, Component, Directive} from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Directive,
+  HostListener,
+} from '@angular/core';
 import {AppConstants} from 'app.constants';
 import {CookieService} from 'ngx-cookie';
 import {Subscription} from 'rxjs';
@@ -46,6 +51,7 @@ export class BaseContentComponent {
   ONE_YEAR_IN_MSECS = 31536000000;
   directiveSubscriptions = new Subscription();
   isRtl: boolean = false;
+  cookiesAcknowledged: boolean = false;
 
   constructor(
     private windowRef: WindowRef,
@@ -64,6 +70,7 @@ export class BaseContentComponent {
   ) {}
 
   ngOnInit(): void {
+    this.refreshCookieAcknowledgement();
     /**
      * Scroll to the top of the page while navigating
      * through the static pages.
@@ -167,6 +174,13 @@ export class BaseContentComponent {
     mainContentElement.focus();
   }
 
+  // Avoid synchronous cookie reads on every change detection cycle. Check
+  // again when returning from another tab where consent may have changed.
+  @HostListener('window:focus')
+  refreshCookieAcknowledgement(): void {
+    this.cookiesAcknowledged = this.hasAcknowledgedCookies();
+  }
+
   hasAcknowledgedCookies(): boolean {
     let cookieSetDateMsecs = this.cookieService.get(
       this.COOKIE_NAME_COOKIES_ACKNOWLEDGED
@@ -197,6 +211,7 @@ export class BaseContentComponent {
       String(currentDateInUnixTimeMsecs),
       cookieOptions
     );
+    this.refreshCookieAcknowledgement();
   }
 }
 

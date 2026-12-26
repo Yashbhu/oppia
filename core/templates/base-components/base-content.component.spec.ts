@@ -278,6 +278,35 @@ describe('Base Content Component', () => {
     );
   });
 
+  it('should reuse the cookie state across change detection cycles', () => {
+    const readCookie = spyOn(cookieService, 'get').and.returnValue('');
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(readCookie).toHaveBeenCalledTimes(1);
+    expect(componentInstance.cookiesAcknowledged).toBeFalse();
+
+    readCookie.and.returnValue(
+      String(AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS + 1)
+    );
+    window.dispatchEvent(new Event('focus'));
+    expect(componentInstance.cookiesAcknowledged).toBeTrue();
+  });
+
+  it('should check whether the browser accepted the cookie', () => {
+    spyOn(cookieService, 'put');
+    const readCookie = spyOn(cookieService, 'get').and.returnValue('');
+
+    componentInstance.acknowledgeCookies();
+    expect(componentInstance.cookiesAcknowledged).toBeFalse();
+
+    readCookie.and.returnValue(
+      String(AppConstants.COOKIE_POLICY_LAST_UPDATED_MSECS + 1)
+    );
+    componentInstance.acknowledgeCookies();
+    expect(componentInstance.cookiesAcknowledged).toBeTrue();
+  });
+
   it('should show the cookie banner if there is no cookie set', () => {
     spyOn(cookieService, 'get').and.returnValue('');
     expect(componentInstance.hasAcknowledgedCookies()).toBe(false);
