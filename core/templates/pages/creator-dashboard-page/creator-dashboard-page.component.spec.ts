@@ -178,6 +178,26 @@ describe('Creator Dashboard Page Component', () => {
     }
   );
 
+  it('should refresh the card layout at each viewport breakpoint', () => {
+    const width = spyOnProperty(window, 'innerWidth').and.returnValue(499);
+    component.updatesGivenScreenWidth();
+
+    expect(component.isMobileView).toBe(true);
+    expect(component.isTabletView).toBe(true);
+
+    width.and.returnValue(500);
+    window.dispatchEvent(new Event('resize'));
+
+    expect(component.isMobileView).toBe(false);
+    expect(component.isTabletView).toBe(true);
+
+    width.and.returnValue(768);
+    window.dispatchEvent(new Event('resize'));
+
+    expect(component.isMobileView).toBe(false);
+    expect(component.isTabletView).toBe(false);
+  });
+
   it('should check if the view is tablet or not', () => {
     let widthSpy = spyOn(windowDimensionsService, 'getWidth');
     widthSpy.and.returnValue(700);

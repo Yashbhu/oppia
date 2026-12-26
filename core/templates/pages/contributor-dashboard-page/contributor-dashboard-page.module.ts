@@ -53,7 +53,6 @@ import {ContributorBadgesComponent} from './contributor-badges/contributor-badge
 import {BadgeComponent} from './badge/badge.component';
 import {ContributorDashboardPageRootComponent} from './contributor-dashboard-page-root.component';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
-import {RteHelperService} from 'services/rte-helper.service';
 
 @NgModule({
   imports: [
@@ -98,6 +97,5 @@ import {RteHelperService} from 'services/rte-helper.service';
     ContributorBadgesComponent,
     ContributorDashboardPageRootComponent,
   ],
-  providers: [RteHelperService],
 })
 export class ContributorDashboardPageModule {}

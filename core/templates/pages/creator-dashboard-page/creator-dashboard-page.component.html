@@ -1,14 +1,14 @@
 <background-banner></background-banner>
 <div class="oppia-dashboard-container position-relative e2e-test-creator-dashboard-container">
   <div class="oppia-dashboard-title"
-    [ngClass]="{'oppia-dashboard-title-mobile': checkTabletView(), 'oppia-dashboard-title-desktop': !checkTabletView()}">
+    [ngClass]="{'oppia-dashboard-title-mobile': isTabletView, 'oppia-dashboard-title-desktop': !isTabletView}">
     <h1 tabindex="0" [innerHTML]="'I18N_DASHBOARD_CREATOR_DASHBOARD' | translate"></h1>
     <oppia-create-activity-button></oppia-create-activity-button>
   </div>
 
   <div class="m-auto oppia-dashboard-aggregated-stats oppia-creator-dashboard-main-content pt-1"
        *ngIf="explorationsList?.length > 0 || collectionsList?.length > 0"
-       [ngClass]="{'oppia-creator-dashboard-mobile-mode': checkMobileView()}">
+       [ngClass]="{'oppia-creator-dashboard-mobile-mode': isMobileView}">
     <mat-card layout="row" class="oppia-mat-card">
       <div class="average-ratings stats-card"
            tabindex="0" >
@@ -296,7 +296,7 @@
           </div>
         </a>
         <div section="right-section" class="float-none h-auto w-100">
-          <a [ngClass]="checkMobileView() ? 'oppia-dashboard-mobile-statistics-card-link': 'oppia-dashboard-statistics-card-link'"
+          <a [ngClass]="isMobileView ? 'oppia-dashboard-mobile-statistics-card-link': 'oppia-dashboard-statistics-card-link'"
              aria-label="Dashboard Statistics"
              [href]="getExplorationUrl(exploration.id)">
           </a>

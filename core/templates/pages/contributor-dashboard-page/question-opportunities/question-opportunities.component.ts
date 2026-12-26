@@ -110,24 +110,14 @@ export class QuestionOpportunitiesComponent implements OnInit {
     const questionStateData = question.getStateData();
     this.questionUndoRedoService.clearChanges();
 
-    const modalRef = this.ngbModal.open(ContributorEditorModalComponent, {
-      size: 'lg',
-      backdrop: 'static',
-      keyboard: false,
+    const modalRef = this.contributionOpportunitiesService.openQuestionEditor({
+      suggestionId: '',
+      question,
+      questionId,
+      questionStateData,
+      skill,
+      skillDifficulty,
     });
-
-    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
-    dialog.config = {
-      module: 'SuggestQuestionModule',
-      inputs: {
-        suggestionId: '',
-        question,
-        questionId,
-        questionStateData,
-        skill,
-        skillDifficulty,
-      },
-    };
 
     modalRef.result.then(
       () => {},

@@ -1,4 +1,4 @@
-name: Chrome 159 dialog and navigation tests
+name: Question editing and Chrome desktop CPU profiles
 on:
   push:
     branches: [experiment/chrome-lean-forms-24128]
@@ -34,6 +34,8 @@ jobs:
             core/templates/filters/summarize-nonnegative-number.pipe.spec.ts
             extensions/interactions/MusicNotesInput/directives/music-phrase-player.service.spec.ts
             core/templates/components/oppia-angular-root.component.spec.ts
+            core/templates/services/rte-helper*.spec.ts
+            core/templates/components/state-directives/rule-editor/*.spec.ts
             core/templates/filters/parameterize-rule-description.pipe.spec.ts
             core/templates/components/ck-editor-helpers/ck-editor-copy-content.service.spec.ts
             core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.spec.ts
@@ -58,24 +60,6 @@ jobs:
           - suite: practice-question-submitter/submit-practice-questions-for-review-and-check-thier-status
             slug: question-author
             viewport: desktop
-          - suite: translation-reviewer/review-the-translations
-            slug: translation-review
-            viewport: desktop
-          - suite: translation-submitter/translate-exploration-in-target-language
-            slug: translation-author
-            viewport: desktop
-          - suite: logged-in-learner/changes-site-language-to-rtl
-            slug: language-menu
-            viewport: desktop
-          - suite: logged-out-learner/discover-the-website-and-navigate-to-math-classroom
-            slug: mobile-navbar
-            viewport: mobile
-          - suite: exploration-creator/preview-math-interactions
-            slug: math-interactions
-            viewport: desktop
-          - suite: logged-out-user/change-site-language-and-engage-with-original-exploration
-            slug: lesson
-            viewport: desktop
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 50
@@ -90,3 +74,72 @@ jobs:
           viewport-type: ${{ matrix.viewport }}
           enable-screen-recording: false
           modified-suite-name-for-uploads: ${{ matrix.slug }}
+  trace:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 2
+            pages: blog-dashboard,contributor-dashboard,moderator,preferences
+          - shard: 4
+            pages: topics-and-skills-dashboard,topic-editor,skill-editor
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Build once with hidden script maps for trace attribution
+        run: |
+          python - <<'PYMAP'
+          import json
+          from pathlib import Path
+          path = Path('angular.json')
+          config = json.loads(path.read_text())
+          for project in config['projects'].values():
+              prod = project.get('architect', {}).get('build', {}).get('configurations', {}).get('production')
+              if prod is not None:
+                  prod['sourceMap'] = {'scripts': True, 'styles': False, 'hidden': True}
+          path.write_text(json.dumps(config))
+          PYMAP
+          python -m scripts.build --prod_env
+          mkdir -p evidence/maps
+          cp build/*.js.map evidence/maps/
+      - name: Record V8 CPU samples for both device profiles
+        run: |
+          for config in .lighthouserc.js .lighthouserc-desktop.js; do
+            cat >> "$config" <<'JS'
+          module.exports.ci.collect.settings.saveAssets = true;
+          module.exports.ci.collect.settings.additionalTraceCategories = [
+            'disabled-by-default-v8.cpu_profiler',
+          ];
+          JS
+          done
+      - uses: ./.github/actions/install-chrome
+      - name: Profile the failing desktop routes first with the original audit settings
+        run: |
+          set -euo pipefail
+          google-chrome --version | tee evidence/browser.txt
+          sha256sum build/*.js > evidence/build.txt
+          result=0
+          # Only the diagnostic orders desktop first. The usual mobile-first
+          # command can exit before the second profile is collected.
+          cat > profile_desktop.py <<'PY'
+          from scripts import run_lighthouse_tests as runner
+          runner.LIGHTHOUSE_CONFIG_FILENAME, runner.LIGHTHOUSE_DESKTOP_CONFIG_FILENAME = (
+              runner.LIGHTHOUSE_DESKTOP_CONFIG_FILENAME, runner.LIGHTHOUSE_CONFIG_FILENAME
+          )
+          runner.main()
+          PY
+          python profile_desktop.py --skip_build --pages "${{ matrix.pages }}" --shard "${{ matrix.shard }}" 2>&1 | tee evidence/lighthouse.log || result=$?
+          echo "$result" > evidence/audit-exit.txt
+          mkdir -p evidence/traces
+          mv -- *.trace.json evidence/traces/
+          if test -d .lighthouseci; then mv .lighthouseci evidence/reports; fi
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-cpu-${{ matrix.shard }}
+          path: evidence
+          retention-days: 7
