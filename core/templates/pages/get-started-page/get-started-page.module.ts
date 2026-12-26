@@ -17,13 +17,19 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
 import {GetStartedPageRootComponent} from './get-started-page-root.component';
 import {CommonModule} from '@angular/common';
 import {GetStartedPageRoutingModule} from './get-started-page-routing.module';
 
 @NgModule({
-  imports: [CommonModule, SharedComponentsModule, GetStartedPageRoutingModule],
+  imports: [
+    CommonModule,
+    BaseModule,
+    BackgroundBannerModule,
+    GetStartedPageRoutingModule,
+  ],
   declarations: [GetStartedPageRootComponent],
 })
 export class GetStartedPageModule {}

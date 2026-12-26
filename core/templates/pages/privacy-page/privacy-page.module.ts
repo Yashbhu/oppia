@@ -17,14 +17,14 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
 import {PrivacyPageComponent} from './privacy-page.component';
 import {PrivacyPageRootComponent} from './privacy-page-root.component';
 import {CommonModule} from '@angular/common';
 import {PrivacyPageRoutingModule} from './privacy-page-routing.module';
 
 @NgModule({
-  imports: [CommonModule, SharedComponentsModule, PrivacyPageRoutingModule],
+  imports: [CommonModule, BaseModule, PrivacyPageRoutingModule],
   declarations: [PrivacyPageRootComponent, PrivacyPageComponent],
 })
 export class PrivacyPageModule {}

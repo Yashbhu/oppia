@@ -17,7 +17,8 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {MatCardModule} from '@angular/material/card';
+import {BaseModule} from 'base-components/base.module';
 import {TermsPageComponent} from 'pages/terms-page/terms-page.component';
 import {TermsPageRootComponent} from './terms-page-root.component';
 import {CommonModule} from '@angular/common';
@@ -27,7 +28,8 @@ import {RouterModule} from '@angular/router';
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    MatCardModule,
     RouterModule,
     TermsPageRoutingModule,
   ],

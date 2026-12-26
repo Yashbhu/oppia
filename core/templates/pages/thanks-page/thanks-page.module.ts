@@ -19,13 +19,19 @@
 import {NgModule} from '@angular/core';
 
 import {ThanksPageComponent} from './thanks-page.component';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
 import {ThanksPageRootComponent} from './thanks-page-root.component';
 import {CommonModule} from '@angular/common';
 import {ThanksPageRoutingModule} from './thanks-page-routing.module';
 
 @NgModule({
-  imports: [CommonModule, SharedComponentsModule, ThanksPageRoutingModule],
+  imports: [
+    CommonModule,
+    BaseModule,
+    BackgroundBannerModule,
+    ThanksPageRoutingModule,
+  ],
   declarations: [ThanksPageComponent, ThanksPageRootComponent],
 })
 export class ThanksPageModule {}

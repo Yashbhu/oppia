@@ -17,7 +17,9 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {FormsModule} from '@angular/forms';
 import {DeleteAccountPageComponent} from './delete-account-page.component';
 import {DeleteAccountModalComponent} from './templates/delete-account-modal.component';
 import {DeleteAccountPageRootComponent} from './delete-account-page-root.component';
@@ -28,7 +30,9 @@ import {Error404PageModule} from 'pages/error-pages/error-404/error-404-page.mod
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
+    FormsModule,
     DeleteAccountPageRoutingModule,
     Error404PageModule,
   ],

@@ -18,7 +18,8 @@
 
 import {NgModule} from '@angular/core';
 import {PlaybookPageComponent} from './playbook.component';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
 import {PlaybookPageRootComponent} from './playbook-page-root.component';
 import {CommonModule} from '@angular/common';
 import {PlaybookPageRoutingModule} from './playbook-page-routing.module';
@@ -27,7 +28,8 @@ import {RouterModule} from '@angular/router';
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
     RouterModule,
     PlaybookPageRoutingModule,
   ],
