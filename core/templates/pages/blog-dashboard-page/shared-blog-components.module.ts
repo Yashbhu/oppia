@@ -19,35 +19,19 @@
 import {NgModule} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {RichTextComponentsModule} from 'rich_text_components/rich-text-components.module';
-import {MaterialModule} from 'modules/material.module';
+import {MatCardModule} from '@angular/material/card';
 
-import {BlogPostActionConfirmationModalComponent} from 'pages/blog-dashboard-page/blog-post-action-confirmation/blog-post-action-confirmation.component';
 import {BlogCardComponent} from 'pages/blog-dashboard-page/blog-card/blog-card.component';
-import {BlogDashboardTileComponent} from 'pages/blog-dashboard-page/blog-dashboard-tile/blog-dashboard-tile.component';
-import {BlogDashboardNavbarBreadcrumbComponent} from 'pages/blog-dashboard-page/navbar/navbar-breadcrumb/blog-dashboard-navbar-breadcrumb.component';
-import {BlogPostEditorNavbarPreLogoActionComponent} from 'pages/blog-dashboard-page/navbar/navbar-pre-logo-action/blog-post-editor-pre-logo-action.component';
 import {CommonModule} from '@angular/common';
 
 @NgModule({
   imports: [
     CommonModule,
-    MaterialModule,
+    MatCardModule,
     RichTextComponentsModule,
     TranslateModule,
   ],
-  declarations: [
-    BlogDashboardNavbarBreadcrumbComponent,
-    BlogCardComponent,
-    BlogDashboardTileComponent,
-    BlogPostActionConfirmationModalComponent,
-    BlogPostEditorNavbarPreLogoActionComponent,
-  ],
-  exports: [
-    BlogDashboardNavbarBreadcrumbComponent,
-    BlogCardComponent,
-    BlogDashboardTileComponent,
-    BlogPostActionConfirmationModalComponent,
-    BlogPostEditorNavbarPreLogoActionComponent,
-  ],
+  declarations: [BlogCardComponent],
+  exports: [BlogCardComponent],
 })
 export class SharedBlogComponentsModule {}
