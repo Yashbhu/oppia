@@ -33,6 +33,7 @@ import {MaterialModule} from 'modules/material.module';
 import {SharedFormsModule} from './forms/shared-forms.module';
 import {RecommendationsModule} from './recommendations/recommendations.module';
 import {ActivitySummaryTilesModule} from './summary-tile/activity-summary-tiles.module';
+import {AttributionGuideModule} from './common-layout-directives/common-elements/attribution-guide.module';
 import {CommonElementsModule} from './common-layout-directives/common-elements/common-elements.module';
 import {RichTextComponentsModule} from '../../../extensions/rich_text_components/rich-text-components.module';
 import {CodeMirrorModule} from './code-mirror/codemirror.module';
@@ -47,7 +48,6 @@ import {AudioBarComponent} from 'pages/exploration-player-page/current-lesson-pl
 import {DeleteAnswerGroupModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/delete-answer-group-modal.component';
 import {CheckpointCelebrationModalComponent} from './checkpoint-celebration-modal/checkpoint-celebration-modal.component';
 import {BackgroundBannerModule} from './common-layout-directives/common-elements/background-banner.module';
-import {AttributionGuideComponent} from './common-layout-directives/common-elements/attribution-guide.component';
 import {LazyLoadingComponent} from './common-layout-directives/common-elements/lazy-loading.component';
 import {KeyboardShortcutHelpModalComponent} from 'components/keyboard-shortcut-help/keyboard-shortcut-help-modal.component';
 import {StateSkillEditorComponent} from 'components/state-editor/state-skill-editor/state-skill-editor.component';
@@ -58,7 +58,6 @@ import {ProfileLinkTextComponent} from 'components/profile-link-directives/profi
 import {AudioFileUploaderComponent} from './forms/custom-forms-directives/audio-file-uploader.component';
 import {ThumbnailDisplayComponent} from './forms/custom-forms-directives/thumbnail-display.component';
 import {SkillMasteryViewerComponent} from './skill-mastery/skill-mastery.component';
-import {PracticeTabComponent} from 'pages/topic-viewer-page/deprecations/practice-tab/practice-tab.component';
 import {TakeBreakModalComponent} from 'pages/exploration-player-page/new-lesson-player/conversation-skin-components/conversation-display-components/take-break-modal.component';
 import {TopicsAndSkillsDashboardNavbarBreadcrumbComponent} from 'pages/topics-and-skills-dashboard-page/navbar/topics-and-skills-dashboard-navbar-breadcrumb.component';
 import {ThreadTableComponent} from 'pages/exploration-editor-page/feedback-tab/thread-table/thread-table.component';
@@ -84,13 +83,11 @@ import {PreviewThumbnailComponent} from 'pages/topic-editor-page/modal-templates
 import {InputResponsePairComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/input-response-pair.component';
 import {ImageUploaderComponent} from './forms/custom-forms-directives/image-uploader.component';
 import {ImageUploaderModalComponent} from './forms/custom-forms-directives/image-uploader-modal.component';
-import {StorySummaryTileComponent} from './summary-tile/story-summary-tile.component';
 import {ExplorationFooterComponent} from 'pages/exploration-player-page/current-lesson-player/layout-directives/exploration-footer.component';
 import {DisplaySolutionModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-solution-modal.component';
 import {DisplaySolutionInterstititalModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-solution-interstitial-modal.component';
 import {DisplayHintModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-hint-modal.component';
 import {HintAndSolutionButtonsComponent} from './button-directives/hint-and-solution-buttons.component';
-import {SubtopicSummaryTileComponent} from './summary-tile/subtopic-summary-tile.component';
 import {FilteredChoicesFieldComponent} from './filter-fields/filtered-choices-field/filtered-choices-field.component';
 import {MultiSelectionFieldComponent} from './filter-fields/multi-selection-field/multi-selection-field.component';
 import {ScoreRingComponent} from './score-ring/score-ring.component';
@@ -231,6 +228,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DragDropModule,
     MatMenuModule,
     CustomFormsComponentsModule,
+    AttributionGuideModule,
     CommonElementsModule,
     ActivitySummaryTilesModule,
     CodeMirrorModule,
@@ -268,7 +266,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
   declarations: [
     AudioBarComponent,
     AudioFileUploaderComponent,
-    AttributionGuideComponent,
     CompletionGraphComponent,
     CorrectnessFooterComponent,
     NewCorrectnessFooterComponent,
@@ -308,7 +305,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ExplorationFooterComponent,
     FilteredChoicesFieldComponent,
     FeedbackPopupComponent,
-    PracticeTabComponent,
     CheckpointCelebrationModalComponent,
     HintAndSolutionButtonsComponent,
     HintSolutionAndConceptCardDisplayComponent,
@@ -344,8 +340,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     StateContentEditorComponent,
     StateHintsEditorComponent,
     StateSkillEditorComponent,
-    StorySummaryTileComponent,
-    SubtopicSummaryTileComponent,
     SummaryListHeaderComponent,
     TakeBreakModalComponent,
     ThumbnailUploaderComponent,
@@ -438,6 +432,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     // Modules.
     BackgroundBannerModule,
     BaseModule,
+    AttributionGuideModule,
     CommonElementsModule,
     ActivitySummaryTilesModule,
     CodeMirrorModule,
@@ -453,7 +448,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     SharedFormsModule,
     StringUtilityPipesModule,
     // Components, directives, and pipes.
-    AttributionGuideComponent,
     AudioBarComponent,
     AudioFileUploaderComponent,
     CompletionGraphComponent,
@@ -497,7 +491,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     LearnerAnswerInfoCard,
     MultiSelectionFieldComponent,
     FilteredChoicesFieldComponent,
-    PracticeTabComponent,
     HintAndSolutionButtonsComponent,
     HintEditorComponent,
     InputResponsePairComponent,
@@ -528,8 +521,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     SelectSkillModalComponent,
     ShareLessonModalComponent,
     SkillSelectorComponent,
-    StorySummaryTileComponent,
-    SubtopicSummaryTileComponent,
     SummaryListHeaderComponent,
     SupplementalCardComponent,
     TakeBreakModalComponent,

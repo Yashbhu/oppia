@@ -17,7 +17,13 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {FormsModule} from '@angular/forms';
+import {MatButtonModule} from '@angular/material/button';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatRadioModule} from '@angular/material/radio';
+import {NgbTooltipModule} from '@ng-bootstrap/ng-bootstrap';
 import {RouterModule} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {FeedbackSharedModule} from 'components/feedback-shared/feedback-shared.module';
@@ -52,7 +58,13 @@ import {AddAFollowUpNoteModalComponent} from './add-a-follow-up-note-modal/add-a
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    FormsModule,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatExpansionModule,
+    MatRadioModule,
+    NgbTooltipModule,
     FeedbackSharedModule,
     LessonCardModule,
     MatDialogModule,

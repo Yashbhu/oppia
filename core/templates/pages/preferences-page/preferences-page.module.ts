@@ -17,7 +17,17 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {ImageReceiverModule} from 'components/forms/custom-forms-directives/image-receiver.module';
+import {FormsModule} from '@angular/forms';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatCardModule} from '@angular/material/card';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatGridListModule} from '@angular/material/grid-list';
+import {MatSelectModule} from '@angular/material/select';
+import {NgxMatSelectSearchModule} from 'ngx-mat-select-search';
 import {PreferencesPageComponent} from './preferences-page.component';
 import {ReactiveFormsModule} from '@angular/forms';
 import {NgbPopoverModule} from '@ng-bootstrap/ng-bootstrap';
@@ -37,7 +47,17 @@ import {RouterModule} from '@angular/router';
     NgbPopoverModule,
     RouterModule,
     ReactiveFormsModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
+    ImageReceiverModule,
+    FormsModule,
+    MatAutocompleteModule,
+    MatCardModule,
+    MatChipsModule,
+    MatFormFieldModule,
+    MatGridListModule,
+    MatSelectModule,
+    NgxMatSelectSearchModule,
     PreferencesPageRoutingModule,
     Error404PageModule,
   ],
