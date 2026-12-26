@@ -1,0 +1,49 @@
+name: Chrome 159 form regression tests
+on:
+  push:
+    branches: [experiment/chrome-lean-forms-24128]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Test affected components and GIF decoding
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          specs=(
+            core/templates/base-components/base-content.component.spec.ts
+            core/templates/components/common-layout-directives/navigation-bars/top-navigation-bar.component.spec.ts
+            core/templates/third-party-imports/gif-frames.import.spec.ts
+            core/templates/pages/{terms-page,privacy-page,contact-page,get-started-page,thanks-page,license-page,participation-playbook,error-pages/error-404,delete-account-page,classroom-page}/*.spec.ts
+            core/templates/pages/delete-account-page/templates/*.spec.ts
+            core/templates/pages/{about-page,teach-page,volunteer-page}/*.spec.ts
+            core/templates/pages/about-page/*/*.spec.ts
+            core/templates/pages/{library-page,creator-dashboard-page}/*.spec.ts
+            core/templates/pages/library-page/{classroom-card,library-footer}/*.spec.ts
+            core/templates/components/summary-tile/{collection,exploration}-summary-tile.component.spec.ts
+            core/templates/components/common-layout-directives/common-elements/sharing-links.component.spec.ts
+            core/templates/components/button-directives/exploration-embed-button-modal.component.spec.ts
+            core/templates/filters/summarize-nonnegative-number.pipe.spec.ts
+            extensions/interactions/MusicNotesInput/directives/music-phrase-player.service.spec.ts
+            core/templates/components/oppia-angular-root.component.spec.ts
+            core/templates/filters/parameterize-rule-description.pipe.spec.ts
+            core/templates/components/ck-editor-helpers/ck-editor-copy-content.service.spec.ts
+            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.spec.ts
+            core/templates/components/forms/custom-forms-directives/object-editor.directive.spec.ts
+            core/templates/components/summary-tile/{subtopic,story}-summary-tile.component.spec.ts
+            core/templates/components/common-layout-directives/common-elements/attribution-guide.component.spec.ts
+            core/templates/components/state-directives/answer-group-editor/*.spec.ts
+            core/templates/components/state-editor/state-responses-editor/*.spec.ts
+          )
+          mapfile -t dashboard_specs < <(find core/templates/pages/{admin-page,blog-dashboard-page,profile-page,preferences-page,moderator-page,learner-dashboard-page,story-viewer-page,subtopic-viewer-page,topic-viewer-page} core/templates/components/{lazy-tab,feedback-shared} extensions/rich_text_components -name '*.spec.ts' -print | sort)
+          specs+=("${dashboard_specs[@]}")
+          mapfile -t specs < <(printf "%s\n" "${specs[@]}" $(find core/templates/components/forms extensions/objects/templates core/templates/components/ck-editor-helpers -name "*.spec.ts" -print) | sort -u)
+          python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
