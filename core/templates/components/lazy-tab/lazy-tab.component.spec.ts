@@ -19,6 +19,8 @@
 import {
   Component,
   ErrorHandler,
+  Inject,
+  InjectionToken,
   NgModule,
   NgModuleRef,
   NO_ERRORS_SCHEMA,
@@ -28,10 +30,21 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockTranslatePipe} from 'tests/unit-test-utils';
 import {LazyTabComponent} from './lazy-tab.component';
 
-@Component({selector: 'oppia-test-tab', template: 'Editor'})
-class TestTabComponent {}
+const DIALOG_SCOPE = new InjectionToken<string>('Dialog scope');
+const ACTIVE_DIALOG = new InjectionToken<string>('Active dialog');
 
-@NgModule({declarations: [TestTabComponent]})
+@Component({selector: 'oppia-test-tab', template: 'Editor'})
+class TestTabComponent {
+  constructor(
+    @Inject(DIALOG_SCOPE) readonly dialogScope: string,
+    @Inject(ACTIVE_DIALOG) readonly activeDialog: string
+  ) {}
+}
+
+@NgModule({
+  declarations: [TestTabComponent],
+  providers: [{provide: DIALOG_SCOPE, useValue: 'editor'}],
+})
 class TestTabModule {
   readonly tab = TestTabComponent;
 
@@ -50,6 +63,13 @@ describe('Lazy tab component', () => {
     TestBed.configureTestingModule({
       declarations: [LazyTabComponent, MockTranslatePipe],
       schemas: [NO_ERRORS_SCHEMA],
+    }).overrideComponent(LazyTabComponent, {
+      add: {
+        providers: [
+          {provide: DIALOG_SCOPE, useValue: 'dashboard'},
+          {provide: ACTIVE_DIALOG, useValue: 'active'},
+        ],
+      },
     });
     fixture =
       TestBed.createComponent<LazyTabComponent<TestTabComponent>>(
@@ -57,6 +77,18 @@ describe('Lazy tab component', () => {
       );
     component = fixture.componentInstance;
     component.loadTab = () => Promise.resolve(TestTabModule);
+  });
+
+  it('should prefer editor providers and inherit the active dialog', async () => {
+    const created = jasmine.createSpy('created');
+    component.tabCreated.subscribe(created);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const tab: TestTabComponent = created.calls.mostRecent().args[0].instance;
+    expect(tab.dialogScope).toBe('editor');
+    expect(tab.activeDialog).toBe('active');
   });
 
   it('should render the requested editor and dispose of its module', async () => {

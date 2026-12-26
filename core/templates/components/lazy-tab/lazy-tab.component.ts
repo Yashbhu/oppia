@@ -76,7 +76,15 @@ export class LazyTabComponent<T> implements OnInit, OnDestroy {
         this.moduleRef.componentFactoryResolver.resolveComponentFactory(
           this.moduleRef.instance.tab
         );
-      this.tabCreated.emit(this.container.createComponent(factory));
+      // Nested dialogs need the editor's providers, including the scroll
+      // strategy for Material selects. The host remains the parent injector.
+      this.tabCreated.emit(
+        this.container.createComponent(
+          factory,
+          undefined,
+          this.moduleRef.injector
+        )
+      );
     } catch (error) {
       if (!this.destroyed) {
         this.moduleRef?.destroy();
