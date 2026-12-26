@@ -1,0 +1,118 @@
+name: Chrome 159 page startup
+on:
+  push:
+    branches: [experiment/chrome-lean-validation-24128]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Test affected components and GIF decoding
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          specs=(
+            core/templates/base-components/base-content.component.spec.ts
+            core/templates/components/common-layout-directives/navigation-bars/top-navigation-bar.component.spec.ts
+            core/templates/third-party-imports/gif-frames.import.spec.ts
+            core/templates/pages/{terms-page,privacy-page,contact-page,get-started-page,thanks-page,license-page,participation-playbook,error-pages/error-404,delete-account-page,classroom-page}/*.spec.ts
+            core/templates/pages/delete-account-page/templates/*.spec.ts
+          )
+          python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
+  compare:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [baseline, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Measure the same routes on the same host in both orders
+        env:
+          FIRST: ${{ matrix.first }}
+          BASE: add57f5840619e2c75206b0f1cd7c8906f848122
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          mkdir -p results
+          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates)
+          test "${#files[@]}" -gt 0
+          measure_pages() {
+            local arm=$1 ref=$2 status=0
+            git restore --source="$ref" --worktree -- "${files[@]}"
+            git diff --exit-code "$ref" -- "${files[@]}"
+            python -m scripts.build --prod_env
+            mkdir -p evidence
+            sha256sum build/*.js > evidence/build.txt
+            python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+            local observer=$!
+            python -m scripts.run_lighthouse_tests --shard 1 --pages terms,contact,creator-guidelines,thanks --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            test -n "$(find evidence/reports -name '*.json' -print -quit)"
+            echo "$status" > evidence/exit-code.txt
+            mv .lighthouseci evidence/final
+            mv evidence "results/$arm"
+          }
+          if [ "$FIRST" = baseline ]; then
+            measure_pages baseline "$BASE"
+            measure_pages optimized HEAD
+          else
+            measure_pages optimized HEAD
+            measure_pages baseline "$BASE"
+          fi
+          test "$(cat results/optimized/exit-code.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.first }}-first
+          path: results
+          retention-days: 7
+  lighthouse:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Build fresh production assets
+        run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - name: Run unmodified Lighthouse checks
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          google-chrome --version | tee evidence/browser.txt
+          sha256sum build/*.js > evidence/build.txt
+          python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chrome-159-shard-${{ matrix.shard }}
+          path: |
+            evidence
+            .lighthouseci
+          include-hidden-files: true
+          retention-days: 7
