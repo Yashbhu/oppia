@@ -19,7 +19,8 @@
 import {NgModule} from '@angular/core';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {VolunteerPageComponent} from './volunteer-page.component';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {MatTabsModule} from '@angular/material/tabs';
 import {VolunteerPageRootComponent} from './volunteer-page-root.component';
 import {CommonModule} from '@angular/common';
 import {VolunteerPageRoutingModule} from './volunteer-page-routing.module';
@@ -28,7 +29,8 @@ import {CampaignBannerModule} from 'components/campaign-banner/campaign-banner-m
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    MatTabsModule,
     VolunteerPageRoutingModule,
     NgbModule,
     CampaignBannerModule,

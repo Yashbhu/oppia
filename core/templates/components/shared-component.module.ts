@@ -165,7 +165,6 @@ import {OppiaVisualizationEnumeratedFrequencyTableComponent} from '../../../exte
 import {UndoSnackbarComponent} from './custom-snackbar/undo-snackbar.component';
 import {TranslationModalComponent} from 'pages/contributor-dashboard-page/modal-templates/translation-modal.component';
 import {OppiaCkEditorCopyToolBarModule} from 'components/ck-editor-helpers/ck-editor-copy-toolbar/ck-editor-copy-toolbar.module';
-import {FullExpandAccordionComponent} from 'pages/about-page/accordion/full-expand-accordion.component';
 import {ExplorationSaveModalComponent} from 'pages/exploration-editor-page/modal-templates/exploration-save-modal.component';
 import {ConfirmDiscardChangesModalComponent} from 'pages/exploration-editor-page/modal-templates/confirm-discard-changes-modal.component';
 import {EditorReloadingModalComponent} from 'pages/exploration-editor-page/modal-templates/editor-reloading-modal.component';
@@ -422,7 +421,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
-    FullExpandAccordionComponent,
     UrlFragmentEditorComponent,
     ExplorationSaveModalComponent,
     ConfirmDiscardChangesModalComponent,
@@ -608,7 +606,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
-    FullExpandAccordionComponent,
     UrlFragmentEditorComponent,
     ExplorationTitleEditorComponent,
     ExplorationObjectiveEditorComponent,

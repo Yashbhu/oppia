@@ -18,7 +18,8 @@
 
 import {NgModule} from '@angular/core';
 import {TeachPageComponent} from './teach-page.component';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {FullExpandAccordionModule} from 'pages/about-page/accordion/full-expand-accordion.module';
 import {TeachPageRootComponent} from './teach-page-root.component';
 import {CommonModule} from '@angular/common';
 import {TeachPageRoutingModule} from './teach-page-routing.module';
@@ -28,7 +29,8 @@ import {CampaignBannerModule} from 'components/campaign-banner/campaign-banner-m
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    FullExpandAccordionModule,
     TeachPageRoutingModule,
     NgbModule,
     CampaignBannerModule,
