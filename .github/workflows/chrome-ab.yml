@@ -36,10 +36,14 @@ jobs:
             core/templates/components/oppia-angular-root.component.spec.ts
             core/templates/filters/parameterize-rule-description.pipe.spec.ts
             core/templates/components/ck-editor-helpers/ck-editor-copy-content.service.spec.ts
+            core/templates/components/ck-editor-helpers/ck-editor-4-rte.component.spec.ts
+            core/templates/components/forms/custom-forms-directives/object-editor.directive.spec.ts
+            core/templates/components/summary-tile/{subtopic,story}-summary-tile.component.spec.ts
+            core/templates/components/common-layout-directives/common-elements/attribution-guide.component.spec.ts
             core/templates/components/state-directives/answer-group-editor/*.spec.ts
             core/templates/components/state-editor/state-responses-editor/*.spec.ts
           )
-          mapfile -t dashboard_specs < <(find core/templates/pages/{admin-page,blog-dashboard-page} core/templates/components/lazy-tab extensions/rich_text_components -name '*.spec.ts' -print | sort)
+          mapfile -t dashboard_specs < <(find core/templates/pages/{admin-page,blog-dashboard-page,profile-page,preferences-page,moderator-page,learner-dashboard-page,story-viewer-page,subtopic-viewer-page,topic-viewer-page} core/templates/components/{lazy-tab,feedback-shared} extensions/rich_text_components -name '*.spec.ts' -print | sort)
           specs+=("${dashboard_specs[@]}")
           python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
   editor-acceptance:
@@ -53,6 +57,14 @@ jobs:
             slug: admin-parameters
           - suite: blog-post-writer/create-and-edit-blog-post
             slug: blog-editor
+          - suite: site-moderator/featured-activities-section
+            slug: moderator
+          - suite: logged-in-user/edit-avatar-and-view-exploration-from-profile-page
+            slug: preferences-profile
+          - suite: topic-manager/create-and-delete-questions-in-skill-editor
+            slug: skill-editor
+          - suite: logged-in-user/manage-classroom-progress-in-learner-dashboard
+            slug: learner-dashboard
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 50
@@ -78,13 +90,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 10
+          fetch-depth: 30
       - uses: ./.github/actions/merge-develop-and-set-up-dependencies
       - uses: ./.github/actions/install-chrome
       - name: Measure the same routes on the same host in both orders
         env:
           FIRST: ${{ matrix.first }}
-          BASE: e36757740214265a4c56f509e85d20c71d08c9d4
+          BASE: c4aa19efb76d359e22fd1d45cfc01fc3c82fe0d9
         run: |
           set -euo pipefail
           google-chrome --version
@@ -100,7 +112,7 @@ jobs:
             sha256sum build/*.js > evidence/build.txt
             python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
             local observer=$!
-            python -m scripts.run_lighthouse_tests --shard 2 --pages admin,blog-dashboard --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
+            python -m scripts.run_lighthouse_tests --shard 2 --pages blog-dashboard,contributor-dashboard,moderator,preferences,profile --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
             kill "$observer" || true
             wait "$observer" || true
             test -n "$(find evidence/reports -name '*.json' -print -quit)"

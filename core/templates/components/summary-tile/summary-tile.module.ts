@@ -21,11 +21,21 @@ import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {TranslateModule} from '@ngx-translate/core';
 import {StringUtilityPipesModule} from 'filters/string-utility-filters/string-utility-pipes.module';
+import {StorySummaryTileComponent} from './story-summary-tile.component';
+import {SubtopicSummaryTileComponent} from './subtopic-summary-tile.component';
 import {TopicSummaryTileComponent} from './topic-summary-tile.component';
 
 @NgModule({
   imports: [CommonModule, StringUtilityPipesModule, TranslateModule],
-  declarations: [TopicSummaryTileComponent],
-  exports: [TopicSummaryTileComponent],
+  declarations: [
+    StorySummaryTileComponent,
+    SubtopicSummaryTileComponent,
+    TopicSummaryTileComponent,
+  ],
+  exports: [
+    StorySummaryTileComponent,
+    SubtopicSummaryTileComponent,
+    TopicSummaryTileComponent,
+  ],
 })
 export class SummaryTilesModule {}

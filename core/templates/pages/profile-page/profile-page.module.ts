@@ -17,7 +17,10 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {ActivitySummaryTilesModule} from 'components/summary-tile/activity-summary-tiles.module';
+import {MatCardModule} from '@angular/material/card';
 import {ProfilePageNavbarComponent} from 'pages/profile-page/profile-page-navbar.component';
 import {ProfilePageComponent} from './profile-page.component';
 import {NgbPopoverModule} from '@ng-bootstrap/ng-bootstrap';
@@ -31,7 +34,10 @@ import {RouterModule} from '@angular/router';
   imports: [
     CommonModule,
     NgbPopoverModule,
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
+    ActivitySummaryTilesModule,
+    MatCardModule,
     RouterModule,
     ProfilePageRoutingModule,
     Error404PageModule,

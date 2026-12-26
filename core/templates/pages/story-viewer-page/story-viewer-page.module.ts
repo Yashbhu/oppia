@@ -17,7 +17,9 @@
  */
 
 import {NgModule} from '@angular/core';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {AttributionGuideModule} from 'components/common-layout-directives/common-elements/attribution-guide.module';
 import {StoryViewerNavbarBreadcrumbComponent} from './navbar-breadcrumb/story-viewer-navbar-breadcrumb.component';
 import {StoryViewerNavbarPreLogoActionComponent} from './navbar-pre-logo-action/story-viewer-navbar-pre-logo-action.component';
 import {StoryViewerPageComponent} from './story-viewer-page.component';
@@ -26,7 +28,13 @@ import {CommonModule} from '@angular/common';
 import {StoryViewerPageRoutingModule} from './story-viewer-page-routing.module';
 
 @NgModule({
-  imports: [CommonModule, SharedComponentsModule, StoryViewerPageRoutingModule],
+  imports: [
+    CommonModule,
+    BaseModule,
+    BackgroundBannerModule,
+    AttributionGuideModule,
+    StoryViewerPageRoutingModule,
+  ],
   declarations: [
     StoryViewerNavbarBreadcrumbComponent,
     StoryViewerNavbarPreLogoActionComponent,

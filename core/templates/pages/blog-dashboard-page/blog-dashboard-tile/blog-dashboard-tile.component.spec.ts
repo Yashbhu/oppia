@@ -125,6 +125,35 @@ describe('Blog Dashboard Tile Component', () => {
     expect(component.lastUpdatedDateString).toEqual('Nov 21, 2014');
   });
 
+  it('should render plain summary text in both grid and list views', () => {
+    const summary = 'A & B < 3 — مرحبا';
+    component.blogPostSummary = BlogPostSummary.createFromBackendDict({
+      ...sampleBlogPostSummary,
+      summary,
+    });
+
+    for (const view of ['gridView', 'listView']) {
+      component.activeView = view;
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement.querySelector('.blog-post-summary');
+      expect(element.textContent).toBe(summary);
+      expect(element.childElementCount).toBe(0);
+    }
+  });
+
+  it('should preserve the 220 character limit for long summaries', () => {
+    component.blogPostSummary = BlogPostSummary.createFromBackendDict({
+      ...sampleBlogPostSummary,
+      summary: 'A'.repeat(221),
+    });
+    component.activeView = 'gridView';
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement.querySelector('.blog-post-summary');
+    expect(element.textContent).toBe('A'.repeat(217) + '...');
+  });
+
   it('should throw error if last updated value is undefined', fakeAsync(() => {
     sampleBlogPostSummary = {
       id: 'sampleId',

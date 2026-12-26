@@ -25,7 +25,7 @@ import {SharedPipesModule} from 'filters/shared-pipes.module';
 import {ResponseMusicNotesInput} from './directives/oppia-response-music-notes-input.component';
 import {ShortResponseMusicNotesInput} from './directives/oppia-short-response-music-notes-input.component';
 import {CommonModule} from '@angular/common';
-import {ObjectComponentsModule} from '../../../extensions/objects/object-components.module';
+import {MusicPhraseEditorModule} from 'objects/music-phrase-editor.module';
 import {DragDropModule} from '@angular/cdk/drag-drop';
 
 @NgModule({
@@ -34,7 +34,7 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
     CommonModule,
     MaterialModule,
     TranslateModule,
-    ObjectComponentsModule,
+    MusicPhraseEditorModule,
     DragDropModule,
   ],
   declarations: [

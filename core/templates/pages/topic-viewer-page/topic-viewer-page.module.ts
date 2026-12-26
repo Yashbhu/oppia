@@ -19,7 +19,9 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {BackgroundBannerModule} from 'components/common-layout-directives/common-elements/background-banner.module';
+import {MatCardModule} from '@angular/material/card';
 import {TopicViewerPageComponent} from 'pages/topic-viewer-page/topic-viewer-page.component';
 import {toastrConfig} from 'pages/oppia-root/app.module';
 import {PracticeSessionConfirmationModal} from './deprecations/modals/practice-session-confirmation-modal.component';
@@ -33,7 +35,9 @@ import {TopicViewerAccessGuard} from './topic-viewer-page-auth.guard';
 
 @NgModule({
   imports: [
-    SharedComponentsModule,
+    BaseModule,
+    BackgroundBannerModule,
+    MatCardModule,
     CommonModule,
     TopicPlayerViewerCommonModule,
     ToastrModule.forRoot(toastrConfig),

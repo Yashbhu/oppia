@@ -51,7 +51,6 @@ import {
   ViewChild,
   Renderer2,
 } from '@angular/core';
-import 'third-party-imports/ckeditor.import';
 import {AppConstants} from 'app.constants';
 import {OppiaAngularRootComponent} from 'components/oppia-angular-root.component';
 import {ExternalRteSaveService} from 'services/external-rte-save.service';
@@ -583,12 +582,37 @@ export class CkEditor4RteComponent
     return result;
   }
 
-  ngAfterViewInit(): void {
+  async loadLibrary(): Promise<void> {
+    await import('third-party-imports/ckeditor.import');
+  }
+
+  async ngAfterViewInit(): Promise<void> {
     if (this.configError) {
       return;
     }
-    // Register widgets before creating the editor. Read-only routes do not
-    // need to load CKEditor or register any of its plugins.
+    // Keep the editable surface hidden until CKEditor handles user input.
+    this.renderer.setStyle(this.elementRef.nativeElement, 'display', 'none');
+    const loadingDiv = document.createElement('div');
+    loadingDiv.innerText = 'Loading...';
+    this.elementRef.nativeElement.parentElement.appendChild(loadingDiv);
+    this.subscriptions.add(() => loadingDiv.remove());
+
+    try {
+      await this.loadLibrary();
+    } catch (error) {
+      loadingDiv.remove();
+      this.renderer.removeStyle(this.elementRef.nativeElement, 'display');
+      this.configError =
+        'Could not load the editor. Please reopen it to retry.';
+      return;
+    }
+    if (this.subscriptions.closed) {
+      return;
+    }
+    this.initializeEditor(loadingDiv);
+  }
+
+  initializeEditor(loadingDiv: HTMLElement): void {
     CkEditorInitializerService.ckEditorInitializer(
       this.rteHelperService,
       this.htmlEscaperService,
@@ -689,15 +713,6 @@ export class CkEditor4RteComponent
       ckConfig
     );
 
-    // Hide the editor until it is fully loaded after `instanceReady`
-    // is fired. This sets the style for `ck-editor-4-rte`.
-    this.elementRef.nativeElement.setAttribute('style', 'display: None');
-    // Show the loading text.
-    let loadingDiv = document.createElement('div');
-    loadingDiv.innerText = 'Loading...';
-    // This div is placed as a child of `schema-based-editor`.
-    this.elementRef.nativeElement.parentElement.appendChild(loadingDiv);
-
     ck.on('instanceReady', () => {
       // Show the editor now that it is fully loaded.
       (this.elementRef.nativeElement as HTMLElement).setAttribute(
@@ -705,7 +720,7 @@ export class CkEditor4RteComponent
         'display: block'
       );
       // Remove the loading text.
-      this.elementRef.nativeElement.parentElement.removeChild(loadingDiv);
+      loadingDiv.remove();
       // Set the css and icons for each toolbar button.
       names.forEach((name, index) => {
         var icon = icons[index];
