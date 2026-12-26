@@ -42,6 +42,7 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  NgZone,
   OnChanges,
   OnDestroy,
   Output,
@@ -50,14 +51,17 @@ import {
   ViewChild,
   Renderer2,
 } from '@angular/core';
+import 'third-party-imports/ckeditor.import';
 import {AppConstants} from 'app.constants';
 import {OppiaAngularRootComponent} from 'components/oppia-angular-root.component';
 import {ExternalRteSaveService} from 'services/external-rte-save.service';
+import {HtmlEscaperService} from 'services/html-escaper.service';
 import {PageContextService} from 'services/page-context.service';
 import {CkEditorCopyContentService} from './ck-editor-copy-content.service';
 import {InternetConnectivityService} from 'services/internet-connectivity.service';
 import {Subscription} from 'rxjs';
 import {
+  CkEditorInitializerService,
   RteHelperService,
   RteComponentSpecs,
 } from './ck-editor-4-widgets.initializer';
@@ -113,6 +117,8 @@ export class CkEditor4RteComponent
   constructor(
     private ckEditorCopyContentService: CkEditorCopyContentService,
     private pageContextService: PageContextService,
+    private htmlEscaperService: HtmlEscaperService,
+    private ngZone: NgZone,
     private elementRef: ElementRef,
     private externalRteSaveService: ExternalRteSaveService,
     private internetConnectivityService: InternetConnectivityService,
@@ -581,6 +587,14 @@ export class CkEditor4RteComponent
     if (this.configError) {
       return;
     }
+    // Register widgets before creating the editor. Read-only routes do not
+    // need to load CKEditor or register any of its plugins.
+    CkEditorInitializerService.ckEditorInitializer(
+      this.rteHelperService,
+      this.htmlEscaperService,
+      this.pageContextService,
+      this.ngZone
+    );
     const {names, icons, componentsThatRequireInternet} =
       this.getEnabledComponents();
     this.componentsThatRequireInternet = componentsThatRequireInternet;

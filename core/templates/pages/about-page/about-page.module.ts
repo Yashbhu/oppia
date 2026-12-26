@@ -21,7 +21,9 @@ import {AboutPageComponent} from './about-page.component';
 import {AboutPageRootComponent} from './about-page-root.component';
 import {AboutPageRoutingModule} from './about-page-routing.module';
 import {CommonModule} from '@angular/common';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {MatTabsModule} from '@angular/material/tabs';
+import {FullExpandAccordionModule} from 'pages/about-page/accordion/full-expand-accordion.module';
 import {BarChartComponent} from './charts/bar-chart.component';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {CampaignBannerModule} from 'components/campaign-banner/campaign-banner-module';
@@ -31,7 +33,9 @@ import {CtaSectionComponent} from './cta-section/cta-section.component';
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
+    BaseModule,
+    MatTabsModule,
+    FullExpandAccordionModule,
     AboutPageRoutingModule,
     NgbModule,
     CampaignBannerModule,

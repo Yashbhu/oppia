@@ -126,6 +126,9 @@ describe('OppiaAngularRootComponent', function () {
     TestBed.inject(I18nLanguageCodeService).setI18nLanguageCode('en');
 
     expect(emitSpy).toHaveBeenCalled();
+    expect(
+      CkEditorInitializerService.ckEditorInitializer
+    ).not.toHaveBeenCalled();
   });
 
   it('should detect change in direction', () => {

@@ -141,6 +141,7 @@ import {HtmlSelectComponent} from './forms/custom-forms-directives/html-select.c
 import {RuleTypeSelector} from './state-directives/rule-editor/rule-type-selector.directive';
 import {AddAnswerGroupModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/add-answer-group-modal.component';
 import {AnswerGroupEditor} from './state-directives/answer-group-editor/answer-group-editor.component';
+import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-description.pipe';
 import {StateResponsesComponent} from './state-editor/state-responses-editor/state-responses.component';
 import {StateEditorComponent} from './state-editor/state-editor.component';
 import {QuestionEditorComponent} from './question-directives/question-editor/question-editor.component';
@@ -164,7 +165,6 @@ import {OppiaVisualizationEnumeratedFrequencyTableComponent} from '../../../exte
 import {UndoSnackbarComponent} from './custom-snackbar/undo-snackbar.component';
 import {TranslationModalComponent} from 'pages/contributor-dashboard-page/modal-templates/translation-modal.component';
 import {OppiaCkEditorCopyToolBarModule} from 'components/ck-editor-helpers/ck-editor-copy-toolbar/ck-editor-copy-toolbar.module';
-import {FullExpandAccordionComponent} from 'pages/about-page/accordion/full-expand-accordion.component';
 import {ExplorationSaveModalComponent} from 'pages/exploration-editor-page/modal-templates/exploration-save-modal.component';
 import {ConfirmDiscardChangesModalComponent} from 'pages/exploration-editor-page/modal-templates/confirm-discard-changes-modal.component';
 import {EditorReloadingModalComponent} from 'pages/exploration-editor-page/modal-templates/editor-reloading-modal.component';
@@ -262,6 +262,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
   ],
 
   providers: [
+    ParameterizeRuleDescriptionPipe,
     AngularFireAuth,
     {
       provide: USE_EMULATOR,
@@ -398,6 +399,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,
@@ -419,7 +421,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
-    FullExpandAccordionComponent,
     UrlFragmentEditorComponent,
     ExplorationSaveModalComponent,
     ConfirmDiscardChangesModalComponent,
@@ -582,6 +583,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,
@@ -604,7 +606,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
-    FullExpandAccordionComponent,
     UrlFragmentEditorComponent,
     ExplorationTitleEditorComponent,
     ExplorationObjectiveEditorComponent,
