@@ -39,7 +39,6 @@ import {
   ContributionOpportunitiesService,
   ExplorationOpportunitiesDict,
 } from '../services/contribution-opportunities.service';
-import {TranslateTextService} from '../services/translate-text.service';
 
 @Component({
   selector: 'oppia-translation-opportunities',
@@ -66,7 +65,6 @@ export class TranslationOpportunitiesComponent implements OnInit, OnChanges {
     private readonly siteAnalyticsService: SiteAnalyticsService,
     private readonly translationLanguageService: TranslationLanguageService,
     private readonly translationTopicService: TranslationTopicService,
-    private readonly translateTextService: TranslateTextService,
     private readonly urlInterpolationService: UrlInterpolationService,
     private readonly userService: UserService,
     private readonly injector: Injector

@@ -214,7 +214,12 @@ export class QuestionSuggestionEditorModalComponent
   ngOnInit(): void {
     this.canEditQuestion = true;
     this.newQuestionIsBeingCreated = true;
-    this.isEditing = this.suggestionId !== '' ? true : false;
+    this.isEditing = this.suggestionId !== '';
+    if (!this.isEditing) {
+      // Keep the question model and its interaction rules in the editor.
+      this.question = Question.createDefaultQuestion([this.skill.getId()]);
+      this.questionStateData = this.question.getStateData();
+    }
     this.misconceptionsBySkill = {};
     this.misconceptionsBySkill[this.skill.getId()] =
       this.skill.getMisconceptions();

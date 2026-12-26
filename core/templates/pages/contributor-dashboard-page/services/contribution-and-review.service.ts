@@ -30,7 +30,7 @@ import {ComputeGraphService} from 'services/compute-graph.service';
 import {LoggerService} from 'services/contextual/logger.service';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
 import {States} from 'domain/exploration/states.model';
-import {Exploration} from 'domain/exploration/exploration.model';
+import type {Exploration} from 'domain/exploration/exploration.model';
 import {ContributorDashboardConstants} from 'pages/contributor-dashboard-page/contributor-dashboard-page.constants';
 
 export interface OpportunityDict {
@@ -197,18 +197,24 @@ export class ContributionAndReviewService {
     // exploration has, so the exploration is fetched for that entity type
     // alone. Suggestions of every other entity type keep the order the
     // backend returned them in.
-    const exploration =
+    let exploration: Exploration | null = null;
+    if (
       targetType === undefined ||
       targetType === AppConstants.ENTITY_TYPE.EXPLORATION
-        ? Exploration.createFromExplorationBackendResponse(
-            await this.readOnlyExplorationBackendApiService.fetchExplorationAsync(
-              entityId,
-              null
-            ),
-            this.loggerService,
-            this.urlInterpolationService
-          )
-        : null;
+    ) {
+      const [model, data] = await Promise.all([
+        import('domain/exploration/exploration.model'),
+        this.readOnlyExplorationBackendApiService.fetchExplorationAsync(
+          entityId,
+          null
+        ),
+      ]);
+      exploration = model.Exploration.createFromExplorationBackendResponse(
+        data,
+        this.loggerService,
+        this.urlInterpolationService
+      );
+    }
 
     return this.contributionAndReviewBackendApiService
       .fetchSuggestionsAsync(

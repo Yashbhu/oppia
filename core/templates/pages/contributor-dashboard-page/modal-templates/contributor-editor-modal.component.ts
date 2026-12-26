@@ -31,14 +31,18 @@ import type {Skill} from 'domain/skill/skill.model';
 import type {State} from 'domain/state/state.model';
 import type {MisconceptionSkillMap} from 'domain/skill/misconception.model';
 
-export interface QuestionEditorInputs {
-  question: Question;
-  questionId: string | null;
-  questionStateData: State;
-  suggestionId: string;
+export type QuestionEditorInputs = {
   skill: Skill;
   skillDifficulty: number;
-}
+} & (
+  | {suggestionId: ''; questionId: null}
+  | {
+      suggestionId: string;
+      question: Question;
+      questionId: string;
+      questionStateData: State;
+    }
+);
 
 type EditorConfig =
   | {module: 'SelectDifficultyModule'; inputs: {skillId: string}}
@@ -50,7 +54,7 @@ type EditorConfig =
   | {
       module: 'ReviewQuestionModule';
       inputs: {
-        question: Question;
+        question: Question | undefined;
         suggestionId: string;
         reviewable: boolean;
         misconceptionsBySkill: MisconceptionSkillMap;

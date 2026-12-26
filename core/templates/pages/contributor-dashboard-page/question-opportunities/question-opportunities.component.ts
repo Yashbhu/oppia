@@ -19,7 +19,6 @@
 import {Component, OnInit} from '@angular/core';
 import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
 import {AppConstants} from 'app.constants';
-import {Question} from 'domain/question/question.model';
 import {QuestionUndoRedoService} from 'domain/editor/undo_redo/question-undo-redo.service';
 import {Skill} from 'domain/skill/skill.model';
 import {SkillOpportunity} from 'domain/opportunity/skill-opportunity.model';
@@ -104,17 +103,11 @@ export class QuestionOpportunitiesComponent implements OnInit {
   }
 
   createQuestion(skill: Skill, skillDifficulty: number): void {
-    const skillId = skill.getId();
-    const question = Question.createDefaultQuestion([skillId]);
-    const questionId = question.getId();
-    const questionStateData = question.getStateData();
     this.questionUndoRedoService.clearChanges();
 
     const modalRef = this.contributionOpportunitiesService.openQuestionEditor({
       suggestionId: '',
-      question,
-      questionId,
-      questionStateData,
+      questionId: null,
       skill,
       skillDifficulty,
     });
