@@ -17,7 +17,6 @@
  */
 
 import {Injectable} from '@angular/core';
-import * as gifFrames from 'gif-frames';
 
 // Define options and frame interface for gif-frames.
 export type GifFramesOptions = Record<string, unknown>;
@@ -29,14 +28,13 @@ interface GifFrame {
   };
 }
 
-// Angular service that directly imports the gif-frames library.
-// And utilize its functionality for use in the application.
-
 @Injectable({
   providedIn: 'root',
 })
 export class GifFramesService {
-  getFrames(options: GifFramesOptions): Promise<GifFrame[]> {
+  async getFrames(options: GifFramesOptions): Promise<GifFrame[]> {
+    // Keep the decoder out of the initial bundle until a GIF needs editing.
+    const {default: gifFrames} = await import('gif-frames');
     return gifFrames(options);
   }
 }
