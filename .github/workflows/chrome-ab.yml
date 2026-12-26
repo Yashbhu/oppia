@@ -1,0 +1,92 @@
+name: Chrome 159 layout imports
+on:
+  push:
+    branches: [experiment/chrome-layout-check-24128]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [baseline, optimized]
+        shard: [3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Measure the same routes on the same host in both orders
+        env:
+          FIRST: ${{ matrix.first }}
+          SHARD: ${{ matrix.shard }}
+          BASE: 997c23dd5febb498913676f107ee30fac88393ab
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          uname -m
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+          test "$(git diff --name-only "$BASE" HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py')" = core/templates/base-components/base.module.ts
+          git diff --exit-code "$BASE" HEAD -- .lighthouserc*.js core/tests scripts .github/actions
+          mkdir -p results
+          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions assets/i18n/en.json)
+          test "${#files[@]}" -gt 0
+          measure_pages() {
+            local arm=$1 ref=$2 status=0
+            git restore --source="$ref" --worktree -- assets/constants.ts core/feconf.py "${files[@]}"
+            git diff --exit-code "$ref" -- "${files[@]}"
+            echo "Building $arm with $(git rev-parse "$ref")"
+            python -m scripts.build --prod_env
+            mkdir -p evidence
+            google-chrome --version > evidence/browser.txt
+            printf '%s\n' "$(git rev-parse "$ref")" > evidence/revision.txt
+            sha256sum build/*.js > evidence/build.txt
+            sha256sum assets/constants.ts core/feconf.py > evidence/build-settings.txt
+            python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+            local observer=$!
+            python -m scripts.run_lighthouse_tests --shard "$SHARD" --skip_build --record_screen 2>&1 | tee evidence/lighthouse.log || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            test -n "$(find evidence/reports -name '*.json' -print -quit)"
+            echo "$status" > evidence/exit-code.txt
+            test -f .lighthouseci/assertion-results.json
+            mv .lighthouseci evidence/final
+            sha256sum build/*.js > evidence/measured-build.txt
+            mv evidence "results/$arm"
+          }
+          if [ "$FIRST" = baseline ]; then
+            measure_pages baseline "$BASE"
+            measure_pages optimized HEAD
+          else
+            measure_pages optimized HEAD
+            measure_pages baseline "$BASE"
+          fi
+          cat results/{baseline,optimized}/build-settings.txt
+          test "$(cat results/optimized/exit-code.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.shard }}-${{ matrix.first }}-first
+          path: results
+          retention-days: 7
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Test layout, dialogs, controls and both dashboards
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          mapfile -t specs < <(find core/templates/base-components core/templates/components/common-layout-directives core/templates/components/language-banner core/templates/components/button-directives core/templates/components/oppia-angular-root.component.spec.ts core/templates/pages/creator-dashboard-page core/templates/pages/topics-and-skills-dashboard-page -name "*.spec.ts" -print | sort -u)
+          printf '%s\n' "${specs[@]}"
+          python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
