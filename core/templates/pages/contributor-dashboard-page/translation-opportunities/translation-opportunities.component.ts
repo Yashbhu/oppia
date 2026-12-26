@@ -33,10 +33,8 @@ import {TranslationTopicService} from 'pages/exploration-editor-page/translation
 import {PageContextService} from 'services/page-context.service';
 import {SiteAnalyticsService} from 'services/site-analytics.service';
 import {UserService} from 'services/user.service';
-import {
-  TranslationModalComponent,
-  TranslationOpportunity,
-} from '../modal-templates/translation-modal.component';
+import {ContributorEditorModalComponent} from '../modal-templates/contributor-editor-modal.component';
+import type {TranslationOpportunity} from '../modal-templates/translation-modal.component';
 import {
   ContributionOpportunitiesService,
   ExplorationOpportunitiesDict,
@@ -148,7 +146,7 @@ export class TranslationOpportunitiesComponent implements OnInit, OnChanges {
       'Translation'
     );
     const opportunity = this.getOpportunitySummary(expId);
-    const modalRef = this.modalService.open(TranslationModalComponent, {
+    const modalRef = this.modalService.open(ContributorEditorModalComponent, {
       size: 'lg',
       backdrop: 'static',
       injector: this.injector,
@@ -159,7 +157,8 @@ export class TranslationOpportunitiesComponent implements OnInit, OnChanges {
       backdropClass: 'forced-modal-stack',
       windowClass: 'forced-modal-stack',
     });
-    modalRef.componentInstance.opportunity = opportunity;
+    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
+    dialog.config = {module: 'SuggestTranslationModule', inputs: {opportunity}};
 
     modalRef.result.then(
       () => {

@@ -19,12 +19,19 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {SharedComponentsModule} from 'components/shared-component.module';
 import {RouterModule} from '@angular/router';
-import {InteractionExtensionsModule} from 'interactions/interactions.module';
-import {NgbModalModule, NgbTooltipModule} from '@ng-bootstrap/ng-bootstrap';
-import {OppiaCkEditorCopyToolBarModule} from 'components/ck-editor-helpers/ck-editor-copy-toolbar/ck-editor-copy-toolbar.module';
-import {SharedFormsModule} from 'components/forms/shared-forms.module';
+import {BaseModule} from 'base-components/base.module';
+import {MatButtonModule} from '@angular/material/button';
+import {MatCardModule} from '@angular/material/card';
+import {CommonElementsModule} from 'components/common-layout-directives/common-elements/common-elements.module';
+import {UndoSnackbarComponent} from 'components/custom-snackbar/undo-snackbar.component';
+import {LazyTabModule} from 'components/lazy-tab/lazy-tab.module';
+import {ContributorEditorModalComponent} from './modal-templates/contributor-editor-modal.component';
+import {
+  NgbModalModule,
+  NgbPopoverModule,
+  NgbTooltipModule,
+} from '@ng-bootstrap/ng-bootstrap';
 import {ToastrModule} from 'ngx-toastr';
 
 import {TranslationLanguageSelectorComponent} from './translation-language-selector/translation-language-selector.component';
@@ -35,7 +42,6 @@ import {LoginRequiredMessageComponent} from './login-required-message/login-requ
 import {LoginRequiredModalContent} from './modal-templates/login-required-modal.component';
 import {OpportunitiesListItemComponent} from './opportunities-list-item/opportunities-list-item.component';
 import {OpportunitiesListComponent} from './opportunities-list/opportunities-list.component';
-import {TranslationSuggestionReviewModalComponent} from './modal-templates/translation-suggestion-review-modal.component';
 import {TranslationOpportunitiesComponent} from './translation-opportunities/translation-opportunities.component';
 import {toastrConfig} from 'pages/oppia-root/app.module';
 import {ContributionsAndReview} from './contributions-and-review/contributions-and-review.component';
@@ -52,13 +58,15 @@ import {RteHelperService} from 'services/rte-helper.service';
 @NgModule({
   imports: [
     CommonModule,
+    BaseModule,
+    CommonElementsModule,
+    LazyTabModule,
+    MatButtonModule,
+    MatCardModule,
+    NgbPopoverModule,
     FormsModule,
-    InteractionExtensionsModule,
-    SharedComponentsModule,
     NgbModalModule,
     NgbTooltipModule,
-    SharedFormsModule,
-    OppiaCkEditorCopyToolBarModule,
     ToastrModule.forRoot(toastrConfig),
     RouterModule.forChild([
       {
@@ -69,6 +77,8 @@ import {RteHelperService} from 'services/rte-helper.service';
     MatSnackBarModule,
   ],
   declarations: [
+    ContributorEditorModalComponent,
+    UndoSnackbarComponent,
     CertificateDownloadModalComponent,
     ContributorBadgesComponent,
     EntityTypeSelectorComponent,
@@ -81,7 +91,6 @@ import {RteHelperService} from 'services/rte-helper.service';
     BadgeComponent,
     TranslationLanguageSelectorComponent,
     TranslationOpportunitiesComponent,
-    TranslationSuggestionReviewModalComponent,
     TranslationTopicSelectorComponent,
     ContributionsAndReview,
     QuestionOpportunitiesComponent,

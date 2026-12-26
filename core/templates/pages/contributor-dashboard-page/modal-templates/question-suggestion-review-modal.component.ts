@@ -36,7 +36,7 @@ import {SiteAnalyticsService} from 'services/site-analytics.service';
 import {SuggestionModalService} from 'services/suggestion-modal.service';
 import {ThreadDataBackendApiService} from 'pages/exploration-editor-page/feedback-tab/services/thread-data-backend-api.service';
 
-interface QuestionSuggestionModalValue {
+export interface QuestionSuggestionModalValue {
   suggestionId: string;
   suggestion: ActiveSuggestionDict;
   reviewable: boolean;

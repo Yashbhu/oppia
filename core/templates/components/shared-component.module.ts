@@ -48,7 +48,6 @@ import {AudioBarComponent} from 'pages/exploration-player-page/current-lesson-pl
 import {DeleteAnswerGroupModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/delete-answer-group-modal.component';
 import {CheckpointCelebrationModalComponent} from './checkpoint-celebration-modal/checkpoint-celebration-modal.component';
 import {BackgroundBannerModule} from './common-layout-directives/common-elements/background-banner.module';
-import {LazyLoadingComponent} from './common-layout-directives/common-elements/lazy-loading.component';
 import {KeyboardShortcutHelpModalComponent} from 'components/keyboard-shortcut-help/keyboard-shortcut-help-modal.component';
 import {StateSkillEditorComponent} from 'components/state-editor/state-skill-editor/state-skill-editor.component';
 import {SelectSkillModalComponent} from './skill-selector/select-skill-modal.component';
@@ -155,7 +154,6 @@ import {VisualizationSortedTilesComponent} from '../../../extensions/visualizati
 import {OppiaVisualizationClickHexbinsComponent} from '../../../extensions/visualizations/oppia-visualization-click-hexbins.directive';
 import {OppiaVisualizationFrequencyTableComponent} from '../../../extensions/visualizations/oppia-visualization-frequency-table.directive';
 import {OppiaVisualizationEnumeratedFrequencyTableComponent} from '../../../extensions/visualizations/oppia-visualization-enumerated-frequency-table.directive';
-import {UndoSnackbarComponent} from './custom-snackbar/undo-snackbar.component';
 import {TranslationModalComponent} from 'pages/contributor-dashboard-page/modal-templates/translation-modal.component';
 import {OppiaCkEditorCopyToolBarModule} from 'components/ck-editor-helpers/ck-editor-copy-toolbar/ck-editor-copy-toolbar.module';
 import {ExplorationSaveModalComponent} from 'pages/exploration-editor-page/modal-templates/exploration-save-modal.component';
@@ -315,7 +313,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ImageUploaderModalComponent,
     KeyboardShortcutHelpModalComponent,
     LearnerAnswerInfoCard,
-    LazyLoadingComponent,
     MultiSelectionFieldComponent,
     OnScreenKeyboardComponent,
     OutcomeDestinationEditorComponent,
@@ -403,7 +400,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ComponentOverviewComponent,
     VisualizationSortedTilesComponent,
     RteHelperModalComponent,
-    UndoSnackbarComponent,
     TranslationModalComponent,
     UrlFragmentEditorComponent,
     ExplorationSaveModalComponent,
@@ -497,7 +493,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NewInputResponsePairComponent,
     ImageUploaderComponent,
     ImageUploaderModalComponent,
-    LazyLoadingComponent,
     ProfileLinkImageComponent,
     ProfileLinkTextComponent,
     PreviewThumbnailComponent,
@@ -581,7 +576,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     TranslateModule,
     VisualizationSortedTilesComponent,
     RteHelperModalComponent,
-    UndoSnackbarComponent,
     TranslationModalComponent,
     UrlFragmentEditorComponent,
     ExplorationTitleEditorComponent,
