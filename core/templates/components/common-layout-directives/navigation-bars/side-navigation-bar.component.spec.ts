@@ -119,6 +119,25 @@ describe('Side Navigation Bar Component', () => {
     expect(componentInstance).toBeDefined();
   });
 
+  it('should render the sidebar contents on first use and keep them when closing', () => {
+    componentInstance.display = false;
+    componentInstance.ngOnChanges();
+    fixture.detectChanges();
+    const menu = fixture.nativeElement.querySelector('.oppia-sidebar-menu');
+    expect(menu.querySelector('ul')).toBeNull();
+
+    componentInstance.display = true;
+    componentInstance.ngOnChanges();
+    fixture.detectChanges();
+    const list = menu.querySelector('ul');
+    expect(list.querySelector('.e2e-mobile-test-learn')).toBeTruthy();
+
+    componentInstance.display = false;
+    componentInstance.ngOnChanges();
+    fixture.detectChanges();
+    expect(menu.querySelector('ul')).toBe(list);
+  });
+
   it('should initialize', () => {
     componentInstance.ngOnInit();
     expect(componentInstance.currentUrl).toEqual(currentUrl);

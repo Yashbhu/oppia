@@ -334,6 +334,9 @@
   <ul class="nav oppia-navbar-nav oppia-navbar-tabs">
     <li ngbDropdown
         #languageDropdown="ngbDropdown"
+        (openChange)="languageMenuRequested = true"
+        (focusin)="languageMenuRequested = true"
+        (mouseenter)="languageMenuRequested = true"
         class="nav-item oppia-navbar-clickable-dropdown dropdown"
         *ngIf="showLanguageSelector"
         [ngClass]="{'show': activeMenuName === 'languageMenu'}"
@@ -355,7 +358,9 @@
           [style.margin-top]="userIsLoggedIn ? '-10px': '0'"
           (mouseover)="openSubmenu($event, 'languageMenu')"
           (mouseleave)="closeSubmenuIfNotMobile($event)">
-        <li class="nav-item" [ngClass]="'e2e-test-i18n-language-' + language.id" *ngFor="let language of supportedSiteLanguages; let last = last">
+        <li class="nav-item"
+            [ngClass]="'e2e-test-i18n-language-' + language.id"
+            *ngFor="let language of languageMenuRequested ? supportedSiteLanguages : []; let last = last">
           <a (click)="changeLanguage(language.id)" tabindex="0"  [attr.aria-label]="language.text"   [attr.lang]="language.id"  (keydown.enter)="changeLanguage(language.id)"
              (blur)="last ? languageDropdown.close() : null">
             <div class="language-element oppia-nav-right-dropdown" [ngClass]="{'language-element-selected': currentLanguageCode === language.id}">

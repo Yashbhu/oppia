@@ -122,6 +122,7 @@ export class TopNavigationBarComponent implements OnInit, OnDestroy {
   userMenuIsShown: boolean = false;
   inClassroomPage: boolean = false;
   showLanguageSelector: boolean = false;
+  languageMenuRequested = false;
   standardNavIsShown: boolean = false;
   getInvolvedMenuOffset: number = 0;
   donateMenuOffset: number = 0;
