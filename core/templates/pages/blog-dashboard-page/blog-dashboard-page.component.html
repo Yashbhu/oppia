@@ -150,5 +150,5 @@
     </mat-card-content>
   </mat-card>
 </div>
-<oppia-blog-post-editor *ngIf="activeTab === 'editor_tab'">
-</oppia-blog-post-editor>
+<oppia-lazy-tab *ngIf="activeTab === 'editor_tab'" [loadTab]="loadBlogPostEditor">
+</oppia-lazy-tab>

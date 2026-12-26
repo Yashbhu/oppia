@@ -15,9 +15,10 @@
   <oppia-admin-prod-mode-activities-tab *ngIf="isActivitiesTabOpen() && !inDevMode">
   </oppia-admin-prod-mode-activities-tab>
 
-  <oppia-admin-platform-parameters-tab *ngIf="isPlatformParamsTabOpen()"
-                                       (setStatusMessage)="setStatusMessage($event)">
-  </oppia-admin-platform-parameters-tab>
+  <oppia-lazy-tab *ngIf="isPlatformParamsTabOpen()"
+                  [loadTab]="loadPlatformParametersTab"
+                  (tabCreated)="connectPlatformParametersTab($event)">
+  </oppia-lazy-tab>
 
   <oppia-admin-roles-tab *ngIf="isRolesTabOpen()"
                          (setStatusMessage)="setStatusMessage($event)">

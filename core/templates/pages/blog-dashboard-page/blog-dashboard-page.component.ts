@@ -51,6 +51,11 @@ export class BlogDashboardPageComponent implements OnInit, OnDestroy {
   windowIsNarrow: boolean = false;
   activeView: string = 'gridView';
   directiveSubscriptions = new Subscription();
+  readonly loadBlogPostEditor = () =>
+    import('./blog-post-editor/blog-post-editor.module').then(
+      module => module.BlogPostEditorModule
+    );
+
   constructor(
     private alertsService: AlertsService,
     private blogDashboardBackendService: BlogDashboardBackendApiService,
