@@ -18,14 +18,20 @@
 
 import {NgModule} from '@angular/core';
 
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {AuthenticationModule} from 'modules/authentication.module';
 import {LogoutPageComponent} from 'pages/logout-page/logout-page.component';
 import {LogoutPageRootComponent} from './logout-page-root.component';
 import {CommonModule} from '@angular/common';
 import {LogoutPageRoutingModule} from './logout-page-routing.module';
 
 @NgModule({
-  imports: [CommonModule, SharedComponentsModule, LogoutPageRoutingModule],
+  imports: [
+    CommonModule,
+    BaseModule,
+    AuthenticationModule,
+    LogoutPageRoutingModule,
+  ],
   declarations: [LogoutPageComponent, LogoutPageRootComponent],
 })
 export class LogoutPageModule {}
