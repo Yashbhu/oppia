@@ -19,11 +19,17 @@
 import 'zone.js';
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {ExplorationEmbedButtonModalComponent} from 'components/button-directives/exploration-embed-button-modal.component';
+import {SharingLinksComponent} from './sharing-links.component';
 import {LoadingDotsComponent} from './loading-dots.component';
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [LoadingDotsComponent],
-  exports: [LoadingDotsComponent],
+  declarations: [
+    LoadingDotsComponent,
+    SharingLinksComponent,
+    ExplorationEmbedButtonModalComponent,
+  ],
+  exports: [LoadingDotsComponent, SharingLinksComponent],
 })
 export class CommonElementsModule {}

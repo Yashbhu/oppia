@@ -18,6 +18,8 @@
 
 import {Injectable} from '@angular/core';
 
+import {loadPianoSoundfont} from 'third-party-imports/midi-js.import';
+
 export interface Note {
   midiValue: number;
   duration: number;
@@ -28,6 +30,8 @@ export interface Note {
   providedIn: 'root',
 })
 export class MusicPhrasePlayerService {
+  private soundfontReady?: Promise<void>;
+  private latestRequest = 0;
   _MIDI_CHANNEL: number = 0;
   _MIDI_VELOCITY: number = 127;
   _SECS_TO_MILLISECS: number = 1000.0;
@@ -60,7 +64,19 @@ export class MusicPhrasePlayerService {
     }
   }
 
-  playMusicPhrase(notes: Note[]): void {
-    this._playMusicPhrase(notes);
+  async playMusicPhrase(notes: Note[]): Promise<void> {
+    // Share the download between clicks. Only play the most recent request
+    // if the learner changes their selection while samples are loading.
+    const request = ++this.latestRequest;
+    if (!this.soundfontReady) {
+      this.soundfontReady = loadPianoSoundfont().catch(error => {
+        this.soundfontReady = undefined;
+        throw error;
+      });
+    }
+    await this.soundfontReady;
+    if (request === this.latestRequest) {
+      this._playMusicPhrase(notes);
+    }
   }
 }

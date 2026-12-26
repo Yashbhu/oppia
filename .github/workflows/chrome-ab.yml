@@ -26,6 +26,13 @@ jobs:
             core/templates/pages/delete-account-page/templates/*.spec.ts
             core/templates/pages/{about-page,teach-page,volunteer-page}/*.spec.ts
             core/templates/pages/about-page/*/*.spec.ts
+            core/templates/pages/{library-page,creator-dashboard-page}/*.spec.ts
+            core/templates/pages/library-page/{classroom-card,library-footer}/*.spec.ts
+            core/templates/components/summary-tile/{collection,exploration}-summary-tile.component.spec.ts
+            core/templates/components/common-layout-directives/common-elements/sharing-links.component.spec.ts
+            core/templates/components/button-directives/exploration-embed-button-modal.component.spec.ts
+            core/templates/filters/summarize-nonnegative-number.pipe.spec.ts
+            extensions/interactions/MusicNotesInput/directives/music-phrase-player.service.spec.ts
             core/templates/components/oppia-angular-root.component.spec.ts
             core/templates/filters/parameterize-rule-description.pipe.spec.ts
             core/templates/components/ck-editor-helpers/ck-editor-copy-content.service.spec.ts
@@ -65,12 +72,12 @@ jobs:
       - name: Measure the same routes on the same host in both orders
         env:
           FIRST: ${{ matrix.first }}
-          BASE: d22510d67773852a04f3790efeab44f78dfe226d
+          BASE: 80e736b8f5b0c333a1eb82e11310b4662f1b55d2
         run: |
           set -euo pipefail
           google-chrome --version
           mkdir -p results
-          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates)
+          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions/interactions)
           test "${#files[@]}" -gt 0
           measure_pages() {
             local arm=$1 ref=$2 status=0
@@ -81,7 +88,7 @@ jobs:
             sha256sum build/*.js > evidence/build.txt
             python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
             local observer=$!
-            python -m scripts.run_lighthouse_tests --shard 1 --pages terms,contact,about,volunteer --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
+            python -m scripts.run_lighthouse_tests --shard 3 --pages creator-dashboard,community-library,exploration-player --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
             kill "$observer" || true
             wait "$observer" || true
             test -n "$(find evidence/reports -name '*.json' -print -quit)"

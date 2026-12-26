@@ -25,9 +25,10 @@ import {TranslateModule} from '@ngx-translate/core';
 
 import {BackgroundBannerModule} from '../../components/common-layout-directives/common-elements/background-banner.module';
 import {BaseModule} from '../../base-components/base.module';
-import {SharedComponentsModule} from '../../components/shared-component.module';
+import {CommonElementsModule} from '../../components/common-layout-directives/common-elements/common-elements.module';
+import {ActivitySummaryTilesModule} from '../../components/summary-tile/activity-summary-tiles.module';
 import {StringUtilityPipesModule} from '../../filters/string-utility-filters/string-utility-pipes.module';
-import {MaterialModule} from '../../modules/material.module';
+import {MatCardModule} from '@angular/material/card';
 import {NgBootstrapModule} from '../../modules/ng-boostrap.module';
 import {toastrConfig} from '../../pages/oppia-root/app.module';
 
@@ -40,9 +41,10 @@ import {CreatorDashboardPageRootComponent} from './creator-dashboard-page-root.c
     FormsModule,
     BaseModule,
     BackgroundBannerModule,
-    SharedComponentsModule,
+    CommonElementsModule,
+    ActivitySummaryTilesModule,
     StringUtilityPipesModule,
-    MaterialModule,
+    MatCardModule,
     NgBootstrapModule,
     ToastrModule.forRoot(toastrConfig),
     TranslateModule,
