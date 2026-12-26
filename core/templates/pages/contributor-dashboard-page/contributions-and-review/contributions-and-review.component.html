@@ -131,6 +131,7 @@
           <div class="oppia-contributions-back-button-label">Back to lessons</div>
         </div>
         <oppia-opportunities-list [loadOpportunities]="loadOpportunities.bind(this)"
+                                  [filterByTopic]="activeReviewTab"
                                   [loadMoreOpportunities]="loadMoreOpportunities.bind(this)"
                                   (clickActionButton)="onClickViewSuggestion($event)"
                                   [labelRequired]="!isReviewTranslationsTab()"

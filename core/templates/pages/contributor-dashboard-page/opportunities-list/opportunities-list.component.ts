@@ -49,6 +49,7 @@ export class OpportunitiesListComponent {
   @Input() opportunityHeadingTruncationLength!: number;
   @Input() opportunityType!: string;
 
+  @Input() filterByTopic: boolean = true;
   @Input() labelRequired: boolean = false;
   @Input() progressBarRequired: boolean = false;
   @Input() disableButtonOnComplete: boolean = true;
@@ -107,9 +108,11 @@ export class OpportunitiesListComponent {
     );
 
     this.directiveSubscriptions.add(
-      this.translationTopicService.onActiveTopicChanged.subscribe(() =>
-        this.ngOnInit()
-      )
+      this.translationTopicService.onActiveTopicChanged.subscribe(() => {
+        if (this.filterByTopic) {
+          this.ngOnInit();
+        }
+      })
     );
 
     this.directiveSubscriptions.add(

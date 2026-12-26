@@ -409,6 +409,18 @@ describe('Opportunities List Component', () => {
       ).and.returnValue(mockRemoveOpportunitiesEventEmitter);
     });
 
+    it('should refresh only lists that use the selected topic', () => {
+      component.init();
+      const reload = spyOn(component, 'ngOnInit');
+      component.filterByTopic = false;
+      mockActiveTopicEventEmitter.emit();
+      expect(reload).not.toHaveBeenCalled();
+
+      component.filterByTopic = true;
+      mockActiveTopicEventEmitter.emit();
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
     it(
       'should go to the new page when opportunities ' +
         'are greater then page length',

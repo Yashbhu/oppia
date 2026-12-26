@@ -59,6 +59,18 @@ describe('Translation topic service', () => {
   });
 
   describe('Translation topic service', () => {
+    it('should select All without fetching the topic list again', fakeAsync(() => {
+      translationTopicService.setActiveTopicId(ALL_TOPICS_OPTION.id);
+      tick();
+
+      expect(translationTopicService.getActiveTopicId()).toBe(
+        ALL_TOPICS_OPTION.id
+      );
+      expect(
+        contributionOpportunitiesService.getTranslatableTopicsAsync
+      ).not.toHaveBeenCalled();
+    }));
+
     it('should correctly set and get topic IDs', fakeAsync(() => {
       translationTopicService.setActiveTopicId('topic_id_1');
       tick();

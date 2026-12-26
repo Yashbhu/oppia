@@ -376,6 +376,31 @@ describe('User Api Service', () => {
       flushMicrotasks();
     }));
 
+    it('should share concurrent rights requests and retry a failure', fakeAsync(() => {
+      const failure = jasmine.createSpy('failure');
+      const url = '/usercontributionrightsdatahandler';
+      userService.getUserContributionRightsDataAsync().catch(failure);
+      userService.getUserContributionRightsDataAsync().catch(failure);
+
+      httpTestingController.expectOne(url).flush('Error', {
+        status: 500,
+        statusText: 'Server error',
+      });
+      flushMicrotasks();
+      expect(failure).toHaveBeenCalledTimes(2);
+
+      const success = jasmine.createSpy('success');
+      userService.getUserContributionRightsDataAsync().then(success);
+      httpTestingController.expectOne(url).flush({
+        can_review_translation_for_language_codes: [],
+        can_review_voiceover_for_language_codes: [],
+        can_review_questions: false,
+        can_suggest_questions: false,
+      });
+      flushMicrotasks();
+      expect(success).toHaveBeenCalledTimes(1);
+    }));
+
     it('should return user contribution rights data', fakeAsync(() => {
       const sampleUserContributionRightsDict: UserContributionRightsDataBackendDict =
         {
