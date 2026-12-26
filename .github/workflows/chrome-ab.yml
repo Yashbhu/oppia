@@ -1,0 +1,48 @@
+name: Chrome controlled comparison
+on:
+  push:
+    branches: [experiment/chrome-measurement-24128]
+permissions:
+  contents: read
+jobs:
+  measurement:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [102, 159]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 7aa3603684d764c2bddde0cc2e81bca1459f9330
+          sparse-checkout: .github/actions/install-chrome
+          path: .chrome-baseline
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.chrome-baseline/.github/actions/install-chrome
+      - uses: ./.github/actions/install-chrome
+      - name: Check both Chrome binaries and build once
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          lscpu > evidence/cpu.txt
+          /opt/google/chrome/chrome --version | tee evidence/old.txt
+          /opt/google/chrome-for-testing/159.0.8154.112/chrome --version | tee evidence/new.txt
+          grep -F '102.0.5005.61' evidence/old.txt
+          grep -F '159.0.8154.112' evidence/new.txt
+          python -m scripts.build --prod_env
+          test -s build/oppia-root.mainpage.html
+          sha256sum build/*.js > evidence/scripts.txt
+      - name: Measure startup independently and retain both full Lighthouse audits
+        env:
+          FIRST: ${{ matrix.first }}
+        run: |
+          PYTHONPATH=. python -u .github/chrome-measurement/measure.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurement-${{ matrix.first }}-first
+          path: evidence
+          retention-days: 7
