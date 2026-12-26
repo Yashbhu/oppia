@@ -50,9 +50,10 @@ import {
   OnInit,
   ViewChild,
   Renderer2,
+  Inject,
 } from '@angular/core';
 import {AppConstants} from 'app.constants';
-import {OppiaAngularRootComponent} from 'components/oppia-angular-root.component';
+import {RteHelperService} from 'services/rte-helper.service';
 import {ExternalRteSaveService} from 'services/external-rte-save.service';
 import {HtmlEscaperService} from 'services/html-escaper.service';
 import {PageContextService} from 'services/page-context.service';
@@ -61,7 +62,7 @@ import {InternetConnectivityService} from 'services/internet-connectivity.servic
 import {Subscription} from 'rxjs';
 import {
   CkEditorInitializerService,
-  RteHelperService,
+  RteHelperService as WidgetRteHelper,
   RteComponentSpecs,
 } from './ck-editor-4-widgets.initializer';
 
@@ -94,7 +95,6 @@ export class CkEditor4RteComponent
   @Input() uiConfig!: UiConfig;
   @Input() value: string = '';
   @Output() valueChange: EventEmitter<string> = new EventEmitter();
-  rteHelperService: RteHelperService;
   ck!: CKEDITOR.editor;
   currentValue: string = '';
   connectedToInternet = true;
@@ -121,10 +121,9 @@ export class CkEditor4RteComponent
     private elementRef: ElementRef,
     private externalRteSaveService: ExternalRteSaveService,
     private internetConnectivityService: InternetConnectivityService,
-    private renderer: Renderer2
+    private renderer: Renderer2,
+    @Inject(RteHelperService) private readonly rteHelperService: WidgetRteHelper
   ) {
-    this.rteHelperService =
-      OppiaAngularRootComponent.rteHelperService as RteHelperService;
     this.subscriptions = new Subscription();
   }
 

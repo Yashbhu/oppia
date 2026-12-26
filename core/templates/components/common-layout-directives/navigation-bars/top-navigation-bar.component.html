@@ -355,14 +355,15 @@
           [style.margin-top]="userIsLoggedIn ? '-10px': '0'"
           (mouseover)="openSubmenu($event, 'languageMenu')"
           (mouseleave)="closeSubmenuIfNotMobile($event)">
-        <li class="nav-item" [ngClass]="'e2e-test-i18n-language-' + language.id" *ngFor="let language of supportedSiteLanguages; let last = last">
+        <li class="nav-item e2e-test-i18n-language-{{ language.id }}"
+            *ngFor="let language of supportedSiteLanguages; let last = last">
           <a (click)="changeLanguage(language.id)" tabindex="0"  [attr.aria-label]="language.text"   [attr.lang]="language.id"  (keydown.enter)="changeLanguage(language.id)"
              (blur)="last ? languageDropdown.close() : null">
-            <div class="language-element oppia-nav-right-dropdown" [ngClass]="{'language-element-selected': currentLanguageCode === language.id}">
+            <div class="language-element oppia-nav-right-dropdown" [class.language-element-selected]="currentLanguageCode === language.id">
               <span *ngIf="currentLanguageCode === language.id">
                 <i class="fas fa-check oppia-tick-mark"></i>
               </span>
-              <span [ngClass]="{'language-padding-left': currentLanguageCode !== language.id}">
+              <span [class.language-padding-left]="currentLanguageCode !== language.id">
                 {{ language.text }}
               </span>
             </div>

@@ -16,7 +16,7 @@
  * @fileoverview Component for the creator dashboard.
  */
 
-import {Component, Renderer2} from '@angular/core';
+import {Component, HostListener} from '@angular/core';
 import {AppConstants} from 'app.constants';
 import {CreatorDashboardBackendApiService} from 'domain/creator_dashboard/creator-dashboard-backend-api.service';
 import {CreatorDashboardConstants} from './creator-dashboard-page.constants';
@@ -75,6 +75,8 @@ export class CreatorDashboardPageComponent {
   isCurrentSubscriptionSortDescending: boolean = false;
   canReviewActiveThread: boolean = false;
   canCreateCollections: boolean = false;
+  isMobileView: boolean = false;
+  isTabletView: boolean = false;
 
   SUBSCRIPTION_SORT_BY_KEYS =
     CreatorDashboardConstants.SUBSCRIPTION_SORT_BY_KEYS;
@@ -98,7 +100,6 @@ export class CreatorDashboardPageComponent {
     private urlInterpolationService: UrlInterpolationService,
     private loaderService: LoaderService,
     private userService: UserService,
-    private renderer: Renderer2,
     private windowDimensionsService: WindowDimensionsService,
     private dateTimeFormatService: DateTimeFormatService,
     private threadStatusDisplayService: ThreadStatusDisplayService,
@@ -169,8 +170,12 @@ export class CreatorDashboardPageComponent {
     return this.windowDimensionsService.getWidth() < 768;
   }
 
+  @HostListener('window:resize')
   updatesGivenScreenWidth(): void {
-    if (this.checkMobileView()) {
+    // Reading the viewport while Angular updates each card can force layout.
+    this.isMobileView = this.checkMobileView();
+    this.isTabletView = this.checkTabletView();
+    if (this.isMobileView) {
       // For mobile users, the view of the creators
       // exploration list is shown only in
       // the card view and can't be switched to list view.
@@ -284,10 +289,6 @@ export class CreatorDashboardPageComponent {
       );
     this.canReviewActiveThread = false;
     this.updatesGivenScreenWidth();
-
-    this.renderer.listen('window', 'resize', () => {
-      this.updatesGivenScreenWidth();
-    });
   }
 
   createNewExploration(): void {

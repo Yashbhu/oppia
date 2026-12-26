@@ -19,6 +19,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormControl} from '@angular/forms';
 import {LoggerService} from 'services/contextual/logger.service';
+import {SharedFormsModule} from '../shared-forms.module';
 import {ObjectEditorComponent} from './object-editor.directive';
 
 describe('Object editor directive', () => {
@@ -27,7 +28,7 @@ describe('Object editor directive', () => {
   let logError: jasmine.Spy;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({declarations: [ObjectEditorComponent]});
+    TestBed.configureTestingModule({imports: [SharedFormsModule]});
     fixture = TestBed.createComponent(ObjectEditorComponent);
     component = fixture.componentInstance;
     component.objType = 'Boolean';

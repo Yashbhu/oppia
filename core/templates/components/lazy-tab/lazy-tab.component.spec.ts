@@ -19,23 +19,40 @@
 import {
   Component,
   ErrorHandler,
+  Inject,
+  InjectionToken,
   NgModule,
+  NgModuleRef,
   NO_ERRORS_SCHEMA,
-  OnDestroy,
 } from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {MockTranslatePipe} from 'tests/unit-test-utils';
 import {LazyTabComponent} from './lazy-tab.component';
 
-@Component({selector: 'oppia-test-tab', template: 'Editor'})
-class TestTabComponent {}
+const DIALOG_SCOPE = new InjectionToken<string>('Dialog scope');
+const ACTIVE_DIALOG = new InjectionToken<string>('Active dialog');
 
-@NgModule({declarations: [TestTabComponent]})
-class TestTabModule implements OnDestroy {
+@Component({selector: 'oppia-test-tab', template: 'Editor'})
+class TestTabComponent {
+  constructor(
+    @Inject(DIALOG_SCOPE) readonly dialogScope: string,
+    @Inject(ACTIVE_DIALOG) readonly activeDialog: string
+  ) {}
+}
+
+@NgModule({
+  declarations: [TestTabComponent],
+  providers: [{provide: DIALOG_SCOPE, useValue: 'editor'}],
+})
+class TestTabModule {
   readonly tab = TestTabComponent;
 
-  ngOnDestroy(): void {}
+  constructor(moduleRef: NgModuleRef<TestTabModule>) {
+    moduleRef.onDestroy(() => this.dispose());
+  }
+
+  dispose(): void {}
 }
 
 describe('Lazy tab component', () => {
@@ -46,6 +63,13 @@ describe('Lazy tab component', () => {
     TestBed.configureTestingModule({
       declarations: [LazyTabComponent, MockTranslatePipe],
       schemas: [NO_ERRORS_SCHEMA],
+    }).overrideComponent(LazyTabComponent, {
+      add: {
+        providers: [
+          {provide: DIALOG_SCOPE, useValue: 'dashboard'},
+          {provide: ACTIVE_DIALOG, useValue: 'active'},
+        ],
+      },
     });
     fixture =
       TestBed.createComponent<LazyTabComponent<TestTabComponent>>(
@@ -55,9 +79,21 @@ describe('Lazy tab component', () => {
     component.loadTab = () => Promise.resolve(TestTabModule);
   });
 
+  it('should prefer editor providers and inherit the active dialog', async () => {
+    const created = jasmine.createSpy('created');
+    component.tabCreated.subscribe(created);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const tab: TestTabComponent = created.calls.mostRecent().args[0].instance;
+    expect(tab.dialogScope).toBe('editor');
+    expect(tab.activeDialog).toBe('active');
+  });
+
   it('should render the requested editor and dispose of its module', async () => {
     const onCreate = jasmine.createSpy('onCreate');
-    const onDestroy = spyOn(TestTabModule.prototype, 'ngOnDestroy');
+    const onDestroy = spyOn(TestTabModule.prototype, 'dispose');
     component.tabCreated.subscribe(onCreate);
     fixture.detectChanges();
     expect(component.loading).toBeTrue();

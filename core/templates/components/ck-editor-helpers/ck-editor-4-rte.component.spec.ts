@@ -18,6 +18,7 @@
 
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockTranslatePipe} from 'tests/unit-test-utils';
+import {RteHelperService} from 'services/rte-helper.service';
 import {PageContextService} from 'services/page-context.service';
 import {ExternalRteSaveService} from 'services/external-rte-save.service';
 import {HtmlEscaperService} from 'services/html-escaper.service';
@@ -44,6 +45,17 @@ describe('Rich-text editor startup', () => {
     fixture = TestBed.createComponent(CkEditor4RteComponent);
     component = fixture.componentInstance;
     initialize = spyOn(component, 'initializeEditor');
+  });
+
+  it('should use the editor injector to classify rich-text widgets', () => {
+    const helper = TestBed.inject(RteHelperService);
+    const classify = spyOn(helper, 'isInlineComponent').and.callThrough();
+    const tag = '<oppia-noninteractive-math></oppia-noninteractive-math>';
+
+    expect(component.wrapComponents(tag)).toBe(
+      '<span type="oppia-noninteractive-math">' + tag + '</span>'
+    );
+    expect(classify).toHaveBeenCalledWith('math');
   });
 
   it('should load the library before initializing the editor', async () => {

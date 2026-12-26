@@ -96,7 +96,6 @@ import {AppConstants} from 'app.constants';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
 import {UrlService} from 'services/contextual/url.service';
 import {I18nService} from 'i18n/i18n.service';
-import {RteHelperService} from 'services/rte-helper.service';
 import {NoninteractiveWorkedexample} from 'rich_text_components/Workedexample/directives/oppia-noninteractive-workedexample.component';
 
 const componentMap = {
@@ -186,8 +185,6 @@ export class OppiaAngularRootComponent implements OnInit, AfterViewInit {
   static pageTitleService: PageTitleService;
   static profilePageBackendApiService: ProfilePageBackendApiService;
   static rteElementsAreInitialized: boolean = false;
-  // The 'unknown' type is used here because the rteHelperService can be of any type.
-  static rteHelperService: RteHelperService | unknown;
   static ratingComputationService: RatingComputationService;
   static storyViewerBackendApiService: StoryViewerBackendApiService;
   // The 'unknown' type is used here because the value can be of any type.
@@ -203,7 +200,6 @@ export class OppiaAngularRootComponent implements OnInit, AfterViewInit {
     private pageTitleService: PageTitleService,
     private profilePageBackendApiService: ProfilePageBackendApiService,
     private ratingComputationService: RatingComputationService,
-    private rteHelperService: RteHelperService,
     private storyViewerBackendApiService: StoryViewerBackendApiService,
     private urlInterpolationService: UrlInterpolationService,
     private urlService: UrlService,
@@ -213,7 +209,6 @@ export class OppiaAngularRootComponent implements OnInit, AfterViewInit {
     if (OppiaAngularRootComponent.rteElementsAreInitialized) {
       return;
     }
-    OppiaAngularRootComponent.rteHelperService = this.rteHelperService;
     registerCustomElements(this.injector);
     OppiaAngularRootComponent.rteElementsAreInitialized = true;
   }

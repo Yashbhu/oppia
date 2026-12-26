@@ -6,7 +6,7 @@
     </div>
   </div>
 
-  <ul>
+  <ul *ngIf="menuWasOpened">
     <li class="oppia-sidebar-rows" *ngIf="userIsLoggedIn">
       <button (click)="navigateToDefaultDashboard(); stopclickfurther($event)"
               class="text-uppercase"

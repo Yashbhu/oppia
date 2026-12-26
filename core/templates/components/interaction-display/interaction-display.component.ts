@@ -21,6 +21,7 @@ import {
   Component,
   ComponentFactoryResolver,
   Input,
+  OnDestroy,
   SimpleChange,
   Type,
   ViewChild,
@@ -47,7 +48,11 @@ type ScopedValue =
   templateUrl: './interaction-display.component.html',
   styleUrls: ['./interaction-display.component.css'],
 })
-export class InteractionDisplayComponent {
+export class InteractionDisplayComponent implements OnDestroy {
+  private renderId = 0;
+  loadingLibrary = false;
+  libraryLoadFailed = false;
+
   // These properties are initialized using Angular lifecycle hooks
   // and we need to do non-null assertion. For more information, see
   // https://github.com/oppia/oppia/wiki/Guide-on-defining-types#ts-7-1
@@ -71,7 +76,25 @@ export class InteractionDisplayComponent {
     this.buildInteraction();
   }
 
-  buildInteraction(): void {
+  // The Python interpreter and the equation editor are only needed when
+  // a learner can enter code or math. Displaying a saved response needs neither.
+  loadLibrary(tagName: string): Promise<object> | undefined {
+    switch (tagName) {
+      case 'OPPIA-INTERACTIVE-CODE-REPL':
+        return import('third-party-imports/skulpt.import');
+      case 'OPPIA-INTERACTIVE-ALGEBRAIC-EXPRESSION-INPUT':
+      case 'OPPIA-INTERACTIVE-MATH-EQUATION-INPUT':
+      case 'OPPIA-INTERACTIVE-NUMERIC-EXPRESSION-INPUT':
+        return import('third-party-imports/guppy.import');
+      default:
+        return undefined;
+    }
+  }
+
+  async buildInteraction(): Promise<void> {
+    const renderId = ++this.renderId;
+    this.loadingLibrary = false;
+    this.libraryLoadFailed = false;
     if (this.htmlData) {
       let domparser = new DOMParser();
       let dom = domparser.parseFromString(this.htmlData, 'text/html');
@@ -88,6 +111,25 @@ export class InteractionDisplayComponent {
         >;
       const firstChild = dom.body.firstElementChild;
       if (firstChild && interactionMapping[firstChild.tagName]) {
+        const library = this.loadLibrary(firstChild.tagName);
+        if (library) {
+          this.loadingLibrary = true;
+          this.changeDetectorRef.detectChanges();
+          try {
+            await library;
+          } catch (error) {
+            if (renderId === this.renderId) {
+              this.loadingLibrary = false;
+              this.libraryLoadFailed = true;
+            }
+            return;
+          }
+          // A learner can leave the card while its library is downloading.
+          if (renderId !== this.renderId) {
+            return;
+          }
+          this.loadingLibrary = false;
+        }
         let interaction = interactionMapping[firstChild.tagName];
 
         const componentFactory =
@@ -133,6 +175,10 @@ export class InteractionDisplayComponent {
         this.changeDetectorRef.detectChanges();
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.renderId++;
   }
 
   ngOnChanges(changes: {htmlData: SimpleChange}): void {

@@ -35,8 +35,6 @@ import {ProgressReminderModalComponent} from './templates/progress-reminder-moda
 import {HintAndSolutionModalService} from '../services/hint-and-solution-modal.service';
 import {FatigueDetectionService} from '../services/fatigue-detection.service';
 
-import 'third-party-imports/guppy.import';
-import 'third-party-imports/skulpt.import';
 import {ToastrModule} from 'ngx-toastr';
 import {toastrConfig} from 'pages/oppia-root/app.module';
 import {RouterModule} from '@angular/router';

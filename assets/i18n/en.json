@@ -828,6 +828,7 @@
   "I18N_INTERACTIONS_ITEM_SELECTION_NOT_ENOUGH": "{minChoiceNumber, plural, one{Please select all correct choices.} other{Please select # or more choices.}}",
   "I18N_INTERACTIONS_ITEM_SELECTION_NO_RESPONSE": "Choose an answer to continue",
   "I18N_INTERACTIONS_ITEM_SELECTION_PREVENT_MORE": "{maxAllowableSelectionCount, plural, one{No more than 1 choice may be selected.} other{No more than # choices may be selected.}}",
+  "I18N_INTERACTIONS_LOAD_FAILED": "Could not load this activity. Try again.",
   "I18N_INTERACTIONS_MAP_INSTRUCTION": "Click on the map",
   "I18N_INTERACTIONS_MAP_NARROW_INSTRUCTION": "View map",
   "I18N_INTERACTIONS_MATH_EQ_INSTRUCTION": "Type an equation here.",

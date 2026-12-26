@@ -1,3 +1,7 @@
 <div [class]="classStr">
+  <span *ngIf="loadingLibrary" role="status">{{ 'I18N_LIBRARY_LOADING' | translate }}</span>
+  <button *ngIf="libraryLoadFailed" type="button" class="btn btn-secondary" (click)="buildInteraction()">
+    {{ 'I18N_INTERACTIONS_LOAD_FAILED' | translate }}
+  </button>
   <ng-template #interactionContainer></ng-template>
 </div>

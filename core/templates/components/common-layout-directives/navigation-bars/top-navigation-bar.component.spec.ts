@@ -488,6 +488,23 @@ describe('TopNavigationBarComponent', () => {
     expect(mockWindowRef.nativeWindow.location.href).toBe('/blog');
   });
 
+  it('should render the selected language before the menu opens', () => {
+    fixture.detectChanges();
+    component.currentLanguageCode = 'ar';
+    fixture.detectChanges();
+    const menu = fixture.nativeElement.querySelector('.language-dropdown');
+
+    expect(menu.querySelectorAll('li').length).toBe(
+      component.supportedSiteLanguages.length
+    );
+    expect(
+      menu.querySelector('[lang="ar"] .language-element-selected')
+    ).toBeTruthy();
+    expect(
+      menu.querySelector('[lang="en"] .language-padding-left')
+    ).toBeTruthy();
+  });
+
   it('should show logo and language dropdown when component is embedded', () => {
     expect(component.getStaticImageUrl('/logo/288x128_logo_white.webp')).toBe(
       '/assets/images/logo/288x128_logo_white.webp'

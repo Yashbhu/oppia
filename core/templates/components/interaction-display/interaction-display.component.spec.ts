@@ -24,6 +24,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+import {MockTranslatePipe} from 'tests/unit-test-utils';
 import {InteractionDisplayComponent} from './interaction-display.component';
 
 interface MockInteractionComponent {
@@ -38,13 +39,102 @@ describe('Interaction display', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [InteractionDisplayComponent],
+      declarations: [InteractionDisplayComponent, MockTranslatePipe],
     }).compileComponents();
 
     fixture = TestBed.createComponent(InteractionDisplayComponent);
     componentInstance = fixture.componentInstance;
     componentFactoryResolver = TestBed.inject(ComponentFactoryResolver);
   }));
+
+  it('should load the runtime for each supported input but not for saved answers', async () => {
+    expect(
+      componentInstance.loadLibrary('OPPIA-INTERACTIVE-TEXT-INPUT')
+    ).toBeUndefined();
+    expect(
+      componentInstance.loadLibrary('OPPIA-SHORT-RESPONSE-CODE-REPL')
+    ).toBeUndefined();
+    await componentInstance.loadLibrary('OPPIA-INTERACTIVE-CODE-REPL');
+    expect(Sk.configure).toBeDefined();
+    for (const input of [
+      'ALGEBRAIC-EXPRESSION',
+      'NUMERIC-EXPRESSION',
+      'MATH-EQUATION',
+    ]) {
+      const load = componentInstance.loadLibrary(
+        'OPPIA-INTERACTIVE-' + input + '-INPUT'
+      );
+      expect(load).toBeDefined();
+      await load;
+      expect(Guppy.configure).toBeDefined();
+    }
+  });
+
+  it('should create an interaction once its library is ready', async () => {
+    fixture.detectChanges();
+    const resolve = spyOn(componentFactoryResolver, 'resolveComponentFactory');
+    const detect = jasmine.createSpy('detect');
+    const create: jasmine.Spy = spyOn(
+      componentInstance.viewContainerRef,
+      'createComponent'
+    );
+    create.and.returnValue({
+      instance: {},
+      changeDetectorRef: {detectChanges: detect},
+    });
+    componentInstance.htmlData =
+      '<oppia-interactive-code-repl></oppia-interactive-code-repl>';
+
+    const pending = componentInstance.buildInteraction();
+    expect(resolve).not.toHaveBeenCalled();
+    await pending;
+
+    expect(componentInstance.loadingLibrary).toBeFalse();
+    expect(componentInstance.libraryLoadFailed).toBeFalse();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(detect).toHaveBeenCalled();
+  });
+
+  it('should avoid rendering a previous card after changing cards', async () => {
+    fixture.detectChanges();
+    const resolve = spyOn(componentFactoryResolver, 'resolveComponentFactory');
+    componentInstance.htmlData =
+      '<oppia-interactive-code-repl></oppia-interactive-code-repl>';
+    const pending = componentInstance.buildInteraction();
+    expect(componentInstance.loadingLibrary).toBeTrue();
+    componentInstance.htmlData = '';
+    await componentInstance.buildInteraction();
+    await pending;
+    expect(resolve).not.toHaveBeenCalled();
+    expect(componentInstance.loadingLibrary).toBeFalse();
+  });
+
+  it('should ignore a download that finishes after the display is destroyed', async () => {
+    fixture.detectChanges();
+    const resolve = spyOn(componentFactoryResolver, 'resolveComponentFactory');
+    componentInstance.htmlData =
+      '<oppia-interactive-math-equation-input></oppia-interactive-math-equation-input>';
+    const pending = componentInstance.buildInteraction();
+    fixture.destroy();
+    await pending;
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it('should let learners retry a failed library download', async () => {
+    const load = spyOn(componentInstance, 'loadLibrary').and.callFake(() =>
+      Promise.reject(new Error('Download failed'))
+    );
+    componentInstance.htmlData =
+      '<oppia-interactive-code-repl></oppia-interactive-code-repl>';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(componentInstance.loadingLibrary).toBeFalse();
+    expect(componentInstance.libraryLoadFailed).toBeTrue();
+    fixture.nativeElement.querySelector('button').click();
+    await fixture.whenStable();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
 
   it('should create', () => {
     expect(componentInstance).toBeDefined();

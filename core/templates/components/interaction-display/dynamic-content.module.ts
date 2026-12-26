@@ -19,10 +19,11 @@ import 'zone.js';
 
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {TranslateModule} from '@ngx-translate/core';
 import {InteractionDisplayComponent} from './interaction-display.component';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   declarations: [InteractionDisplayComponent],
   exports: [InteractionDisplayComponent],
 })

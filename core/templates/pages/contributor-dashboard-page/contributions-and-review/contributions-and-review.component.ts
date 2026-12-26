@@ -38,13 +38,12 @@ import {
 } from 'domain/skill/skill-backend-api.service';
 import {MisconceptionSkillMap} from 'domain/skill/misconception.model';
 import {Question, QuestionBackendDict} from 'domain/question/question.model';
-import {
+import type {
   ActiveContributionDict,
-  TranslationSuggestionReviewModalComponent,
   PendingSuggestionDict,
 } from '../modal-templates/translation-suggestion-review-modal.component';
 import {ContributorDashboardConstants} from 'pages/contributor-dashboard-page/contributor-dashboard-page.constants';
-import {QuestionSuggestionReviewModalComponent} from '../modal-templates/question-suggestion-review-modal.component';
+import {ContributorEditorModalComponent} from '../modal-templates/contributor-editor-modal.component';
 import {TranslationLanguageService} from 'pages/exploration-editor-page/translation-tab/services/translation-language.service';
 import {TranslationTopicService} from 'pages/exploration-editor-page/translation-tab/services/translation-topic.service';
 import {FormatRtePreviewPipe} from 'filters/format-rte-preview.pipe';
@@ -415,20 +414,22 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
       question ||
       Question.createFromBackendDict(suggestion.change_cmd.question_dict);
 
-    const modalRef = this.ngbModal.open(
-      QuestionSuggestionReviewModalComponent,
-      {
-        backdrop: 'static',
-        size: 'lg',
-      }
-    );
+    const modalRef = this.ngbModal.open(ContributorEditorModalComponent, {
+      backdrop: 'static',
+      size: 'lg',
+    });
 
-    modalRef.componentInstance.reviewable = reviewable;
-    modalRef.componentInstance.question = updatedQuestion;
-    modalRef.componentInstance.suggestionId = suggestionId;
-    modalRef.componentInstance.suggestionIdToContribution =
-      suggestionIdToContribution;
-    modalRef.componentInstance.misconceptionsBySkill = misconceptionsBySkill;
+    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
+    dialog.config = {
+      module: 'ReviewQuestionModule',
+      inputs: {
+        reviewable,
+        question: updatedQuestion,
+        suggestionId,
+        suggestionIdToContribution,
+        misconceptionsBySkill,
+      },
+    };
 
     modalRef.componentInstance.editSuggestionEmitter.subscribe(
       (value: {
@@ -497,7 +498,7 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
         details.chapter_title;
     }
     const modalRef: NgbModalRef = this.ngbModal.open(
-      TranslationSuggestionReviewModalComponent,
+      ContributorEditorModalComponent,
       {
         backdrop: 'static',
         windowClass: 'oppia-translation-suggestion-review-modal',
@@ -505,12 +506,16 @@ export class ContributionsAndReview implements OnInit, OnDestroy, OnChanges {
       }
     );
 
-    modalRef.componentInstance.suggestionIdToContribution = cloneDeep(
-      suggestionIdToContribution
-    );
-    modalRef.componentInstance.initialSuggestionId = initialSuggestionId;
-    modalRef.componentInstance.reviewable = reviewable;
-    modalRef.componentInstance.subheading = subheading;
+    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
+    dialog.config = {
+      module: 'ReviewTranslationModule',
+      inputs: {
+        suggestionIdToContribution: cloneDeep(suggestionIdToContribution),
+        initialSuggestionId,
+        reviewable,
+      },
+    };
+    dialog.subheading = subheading;
     modalRef.componentInstance.queuedSuggestionSummaryEmit.subscribe(
       (queuedSuggestionSummary: {
         target_type: string;

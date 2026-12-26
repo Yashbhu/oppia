@@ -21,15 +21,17 @@ import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {ExplorationEmbedButtonModalComponent} from 'components/button-directives/exploration-embed-button-modal.component';
 import {SharingLinksComponent} from './sharing-links.component';
+import {LazyLoadingComponent} from './lazy-loading.component';
 import {LoadingDotsComponent} from './loading-dots.component';
 
 @NgModule({
   imports: [CommonModule],
   declarations: [
+    LazyLoadingComponent,
     LoadingDotsComponent,
     SharingLinksComponent,
     ExplorationEmbedButtonModalComponent,
   ],
-  exports: [LoadingDotsComponent, SharingLinksComponent],
+  exports: [LazyLoadingComponent, LoadingDotsComponent, SharingLinksComponent],
 })
 export class CommonElementsModule {}

@@ -23,8 +23,7 @@ import {Question} from 'domain/question/question.model';
 import {QuestionUndoRedoService} from 'domain/editor/undo_redo/question-undo-redo.service';
 import {Skill} from 'domain/skill/skill.model';
 import {SkillOpportunity} from 'domain/opportunity/skill-opportunity.model';
-import {QuestionsOpportunitiesSelectDifficultyModalComponent} from 'pages/topic-editor-page/modal-templates/questions-opportunities-select-difficulty-modal.component';
-import {QuestionSuggestionEditorModalComponent} from '../modal-templates/question-suggestion-editor-modal.component';
+import {ContributorEditorModalComponent} from '../modal-templates/contributor-editor-modal.component';
 import {AlertsService} from 'services/alerts.service';
 import {PageContextService} from 'services/page-context.service';
 import {ContributionOpportunitiesService} from '../services/contribution-opportunities.service';
@@ -111,21 +110,24 @@ export class QuestionOpportunitiesComponent implements OnInit {
     const questionStateData = question.getStateData();
     this.questionUndoRedoService.clearChanges();
 
-    const modalRef = this.ngbModal.open(
-      QuestionSuggestionEditorModalComponent,
-      {
-        size: 'lg',
-        backdrop: 'static',
-        keyboard: false,
-      }
-    );
+    const modalRef = this.ngbModal.open(ContributorEditorModalComponent, {
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
+    });
 
-    modalRef.componentInstance.suggestionId = '';
-    modalRef.componentInstance.question = question;
-    modalRef.componentInstance.questionId = questionId;
-    modalRef.componentInstance.questionStateData = questionStateData;
-    modalRef.componentInstance.skill = skill;
-    modalRef.componentInstance.skillDifficulty = skillDifficulty;
+    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
+    dialog.config = {
+      module: 'SuggestQuestionModule',
+      inputs: {
+        suggestionId: '',
+        question,
+        questionId,
+        questionStateData,
+        skill,
+        skillDifficulty,
+      },
+    };
 
     modalRef.result.then(
       () => {},
@@ -170,13 +172,14 @@ export class QuestionOpportunitiesComponent implements OnInit {
     );
 
     const modalRef: NgbModalRef = this.ngbModal.open(
-      QuestionsOpportunitiesSelectDifficultyModalComponent,
+      ContributorEditorModalComponent,
       {
         backdrop: true,
       }
     );
 
-    modalRef.componentInstance.skillId = skillId;
+    const dialog: ContributorEditorModalComponent = modalRef.componentInstance;
+    dialog.config = {module: 'SelectDifficultyModule', inputs: {skillId}};
 
     modalRef.result.then(
       result => {
