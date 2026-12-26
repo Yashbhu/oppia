@@ -16,9 +16,15 @@
  * @fileoverview Data and component for the Oppia admin page.
  */
 
-import {ChangeDetectorRef, Component, EventEmitter} from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ComponentRef,
+  EventEmitter,
+} from '@angular/core';
 import {AppConstants} from 'app.constants';
 import {WindowRef} from 'services/contextual/window-ref.service';
+import type {AdminPlatformParametersTabComponent} from './platform-parameters-tab/admin-platform-parameters-tab.component';
 import {AdminRouterService} from './services/admin-router.service';
 
 @Component({
@@ -30,6 +36,11 @@ export class AdminPageComponent {
   statusMessage = '';
   inDevMode = AppConstants.DEV_MODE;
   adminPageTabChange: EventEmitter<string> = new EventEmitter();
+
+  readonly loadPlatformParametersTab = () =>
+    import(
+      './platform-parameters-tab/admin-platform-parameters-tab.module'
+    ).then(module => module.AdminPlatformParametersTabModule);
 
   constructor(
     private adminRouterService: AdminRouterService,
@@ -60,6 +71,15 @@ export class AdminPageComponent {
 
   isMiscTabOpen(): boolean {
     return this.adminRouterService.isMiscTabOpen();
+  }
+
+  connectPlatformParametersTab(
+    tab: ComponentRef<AdminPlatformParametersTabComponent>
+  ): void {
+    const subscription = tab.instance.setStatusMessage.subscribe(
+      (message: string) => this.setStatusMessage(message)
+    );
+    tab.onDestroy(() => subscription.unsubscribe());
   }
 
   setStatusMessage(statusMessage: string): void {

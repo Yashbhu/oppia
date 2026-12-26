@@ -39,6 +39,7 @@ import {AlertsService} from 'services/alerts.service';
 import {BlogDashboardBackendApiService} from 'domain/blog/blog-dashboard-backend-api.service';
 import {WindowRef} from 'services/contextual/window-ref.service';
 import {BlogDashboardPageService} from './services/blog-dashboard-page.service';
+import {BlogPostEditorComponent} from './blog-post-editor/blog-post-editor.component';
 import {BlogDashboardPageComponent} from './blog-dashboard-page.component';
 import {BlogPostSummary} from 'domain/blog/blog-post-summary.model';
 import {WindowDimensionsService} from 'services/contextual/window-dimensions.service';
@@ -526,4 +527,10 @@ describe('Blog Dashboard Page Component', () => {
     expect(component.authorBio).toBe('general bio');
     expect(component.authorName).toBe('username');
   }));
+
+  it('should load the blog post editor for the editor tab', async () => {
+    const tabModule = await component.loadBlogPostEditor();
+
+    expect(new tabModule().tab).toBe(BlogPostEditorComponent);
+  });
 });

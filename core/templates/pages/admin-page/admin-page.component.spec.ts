@@ -17,10 +17,16 @@
  */
 
 import {HttpClientTestingModule} from '@angular/common/http/testing';
-import {ChangeDetectorRef, NO_ERRORS_SCHEMA} from '@angular/core';
+import {
+  ChangeDetectorRef,
+  ComponentRef,
+  EventEmitter,
+  NO_ERRORS_SCHEMA,
+} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {WindowRef} from 'services/contextual/window-ref.service';
+import {AdminPlatformParametersTabComponent} from './platform-parameters-tab/admin-platform-parameters-tab.component';
 import {AdminPageComponent} from './admin-page.component';
 import {AdminRouterService} from './services/admin-router.service';
 
@@ -122,5 +128,26 @@ describe('Admin Page component ', () => {
     component.setStatusMessage('message');
 
     expect(component.statusMessage).toBe('message');
+  });
+
+  it('should connect status messages only while the parameters tab is open', async () => {
+    const tabModule = await component.loadPlatformParametersTab();
+    expect(new tabModule().tab).toBe(AdminPlatformParametersTabComponent);
+    const status = new EventEmitter<string>();
+    const tab = jasmine.createSpyObj<
+      ComponentRef<AdminPlatformParametersTabComponent>
+    >('tab', ['onDestroy'], {
+      instance: {
+        setStatusMessage: status,
+      } as AdminPlatformParametersTabComponent,
+    });
+    const setStatus = spyOn(component, 'setStatusMessage');
+    component.connectPlatformParametersTab(tab);
+    status.emit('Saved');
+
+    expect(setStatus).toHaveBeenCalledWith('Saved');
+    tab.onDestroy.calls.mostRecent().args[0]();
+    status.emit('Closed');
+    expect(setStatus).toHaveBeenCalledTimes(1);
   });
 });

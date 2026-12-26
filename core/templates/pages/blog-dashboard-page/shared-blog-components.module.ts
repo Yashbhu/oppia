@@ -17,50 +17,36 @@
  */
 
 import {NgModule} from '@angular/core';
-import {MatTabsModule} from '@angular/material/tabs';
-import {MatMenuModule} from '@angular/material/menu';
-import {MatButtonToggleModule} from '@angular/material/button-toggle';
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {TranslateModule} from '@ngx-translate/core';
+import {RichTextComponentsModule} from 'rich_text_components/rich-text-components.module';
+import {MaterialModule} from 'modules/material.module';
 
 import {BlogPostActionConfirmationModalComponent} from 'pages/blog-dashboard-page/blog-post-action-confirmation/blog-post-action-confirmation.component';
 import {BlogCardComponent} from 'pages/blog-dashboard-page/blog-card/blog-card.component';
 import {BlogDashboardTileComponent} from 'pages/blog-dashboard-page/blog-dashboard-tile/blog-dashboard-tile.component';
 import {BlogDashboardNavbarBreadcrumbComponent} from 'pages/blog-dashboard-page/navbar/navbar-breadcrumb/blog-dashboard-navbar-breadcrumb.component';
-import {BlogPostEditorComponent} from 'pages/blog-dashboard-page/blog-post-editor/blog-post-editor.component';
-import {UploadBlogPostThumbnailModalComponent} from 'pages/blog-dashboard-page/modal-templates/upload-blog-post-thumbnail-modal.component';
-import {BlogCardPreviewModalComponent} from 'pages/blog-dashboard-page/modal-templates/blog-card-preview-modal.component';
-import {UploadBlogPostThumbnailComponent} from 'pages/blog-dashboard-page/modal-templates/upload-blog-post-thumbnail.component';
 import {BlogPostEditorNavbarPreLogoActionComponent} from 'pages/blog-dashboard-page/navbar/navbar-pre-logo-action/blog-post-editor-pre-logo-action.component';
 import {CommonModule} from '@angular/common';
 
 @NgModule({
   imports: [
     CommonModule,
-    SharedComponentsModule,
-    MatTabsModule,
-    MatMenuModule,
-    MatButtonToggleModule,
+    MaterialModule,
+    RichTextComponentsModule,
+    TranslateModule,
   ],
   declarations: [
     BlogDashboardNavbarBreadcrumbComponent,
     BlogCardComponent,
     BlogDashboardTileComponent,
-    BlogPostEditorComponent,
     BlogPostActionConfirmationModalComponent,
-    UploadBlogPostThumbnailModalComponent,
-    BlogCardPreviewModalComponent,
-    UploadBlogPostThumbnailComponent,
     BlogPostEditorNavbarPreLogoActionComponent,
   ],
   exports: [
     BlogDashboardNavbarBreadcrumbComponent,
     BlogCardComponent,
     BlogDashboardTileComponent,
-    BlogPostEditorComponent,
     BlogPostActionConfirmationModalComponent,
-    UploadBlogPostThumbnailModalComponent,
-    BlogCardPreviewModalComponent,
-    UploadBlogPostThumbnailComponent,
     BlogPostEditorNavbarPreLogoActionComponent,
   ],
 })

@@ -39,8 +39,20 @@ jobs:
             core/templates/components/state-directives/answer-group-editor/*.spec.ts
             core/templates/components/state-editor/state-responses-editor/*.spec.ts
           )
+          mapfile -t dashboard_specs < <(find core/templates/pages/{admin-page,blog-dashboard-page} core/templates/components/lazy-tab extensions/rich_text_components -name '*.spec.ts' -print | sort)
+          specs+=("${dashboard_specs[@]}")
           python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
   editor-acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: exploration-editor/save-draft-publish-and-discard-the-changes
+            slug: scoped-ckeditor
+          - suite: super-admin/edit-platform-parameter
+            slug: admin-parameters
+          - suite: blog-post-writer/create-and-edit-blog-post
+            slug: blog-editor
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
     timeout-minutes: 50
@@ -51,10 +63,10 @@ jobs:
       - uses: ./.github/actions/install-chrome
       - uses: ./.github/actions/run-a-specific-acceptance-test
         with:
-          test-suite: exploration-editor/save-draft-publish-and-discard-the-changes
+          test-suite: ${{ matrix.suite }}
           viewport-type: desktop
           enable-screen-recording: false
-          modified-suite-name-for-uploads: scoped-ckeditor
+          modified-suite-name-for-uploads: ${{ matrix.slug }}
   compare:
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
@@ -72,12 +84,12 @@ jobs:
       - name: Measure the same routes on the same host in both orders
         env:
           FIRST: ${{ matrix.first }}
-          BASE: 80e736b8f5b0c333a1eb82e11310b4662f1b55d2
+          BASE: e36757740214265a4c56f509e85d20c71d08c9d4
         run: |
           set -euo pipefail
           google-chrome --version
           mkdir -p results
-          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions/interactions)
+          mapfile -t files < <(git diff --name-only "$BASE" HEAD -- core/templates extensions assets/i18n/en.json)
           test "${#files[@]}" -gt 0
           measure_pages() {
             local arm=$1 ref=$2 status=0
@@ -88,7 +100,7 @@ jobs:
             sha256sum build/*.js > evidence/build.txt
             python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
             local observer=$!
-            python -m scripts.run_lighthouse_tests --shard 3 --pages creator-dashboard,community-library,exploration-player --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
+            python -m scripts.run_lighthouse_tests --shard 2 --pages admin,blog-dashboard --skip_build 2>&1 | tee evidence/lighthouse.log || status=$?
             kill "$observer" || true
             wait "$observer" || true
             test -n "$(find evidence/reports -name '*.json' -print -quit)"

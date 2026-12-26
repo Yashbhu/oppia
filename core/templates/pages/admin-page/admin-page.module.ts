@@ -22,12 +22,13 @@ import {RouterModule} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {ToastrModule} from 'ngx-toastr';
 
-import {SharedComponentsModule} from 'components/shared-component.module';
+import {BaseModule} from 'base-components/base.module';
+import {LazyTabModule} from 'components/lazy-tab/lazy-tab.module';
+import {MaterialModule} from 'modules/material.module';
+import {NgBootstrapModule} from 'modules/ng-boostrap.module';
 import {TopicManagerRoleEditorModalComponent} from './roles-tab/topic-manager-role-editor-modal.component';
 import {TranslationCoordinatorRoleEditorModalComponent} from './roles-tab/translation-coordinator-role-editor-modal.component';
-import {SharedFormsModule} from 'components/forms/shared-forms.module';
 import {toastrConfig} from 'pages/oppia-root/app.module';
-import {AdminPlatformParametersTabComponent} from './platform-parameters-tab/admin-platform-parameters-tab.component';
 import {AdminPageRootComponent} from './admin-page-root.component';
 import {AdminBlogAdminCommonModule} from './admin-blog-admin-common.module';
 import {AdminAuthGuard} from './admin-auth.guard';
@@ -42,8 +43,10 @@ import {AdminPageComponent} from './admin-page.component';
   imports: [
     CommonModule,
     FormsModule,
-    SharedComponentsModule,
-    SharedFormsModule,
+    BaseModule,
+    LazyTabModule,
+    MaterialModule,
+    NgBootstrapModule,
     ToastrModule.forRoot(toastrConfig),
     RouterModule.forChild([
       {
@@ -62,7 +65,6 @@ import {AdminPageComponent} from './admin-page.component';
     AdminRolesTabComponent,
     AdminDevModeActivitiesTabComponent,
     TopicManagerRoleEditorModalComponent,
-    AdminPlatformParametersTabComponent,
     AdminPageRootComponent,
     TranslationCoordinatorRoleEditorModalComponent,
   ],
