@@ -17,7 +17,7 @@
  */
 
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {NgbActiveModal, NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {AppConstants} from 'app.constants';
 import {
   Misconception,
@@ -28,7 +28,6 @@ import {SkillBackendApiService} from 'domain/skill/skill-backend-api.service';
 import {State} from 'domain/state/state.model';
 import {ThreadMessage} from 'domain/feedback_message/ThreadMessage.model';
 import {ConfirmOrCancelModal} from 'components/common-layout-directives/common-elements/confirm-or-cancel-modal.component';
-import {QuestionSuggestionEditorModalComponent} from './question-suggestion-editor-modal.component';
 import {PageContextService} from 'services/page-context.service';
 import {ContributionOpportunitiesService} from 'pages/contributor-dashboard-page/services/contribution-opportunities.service';
 import {ParamDict} from 'services/suggestion-modal.service';
@@ -143,7 +142,6 @@ export class QuestionSuggestionReviewModalComponent
     private pageContextService: PageContextService,
     private contributionOpportunitiesService: ContributionOpportunitiesService,
     private ngbActiveModal: NgbActiveModal,
-    private ngbModal: NgbModal,
     private siteAnalyticsService: SiteAnalyticsService,
     private skillBackendApiService: SkillBackendApiService,
     private suggestionModalService: SuggestionModalService,
@@ -163,22 +161,16 @@ export class QuestionSuggestionReviewModalComponent
       throw new Error('Skill ID is null.');
     }
     this.skillBackendApiService.fetchSkillAsync(skillId).then(skillDict => {
-      const modalRef = this.ngbModal.open(
-        QuestionSuggestionEditorModalComponent,
+      const modalRef = this.contributionOpportunitiesService.openQuestionEditor(
         {
-          size: 'lg',
-          backdrop: 'static',
-          keyboard: false,
+          suggestionId: this.suggestionId,
+          question: this.question,
+          questionId: '',
+          questionStateData: this.question.getStateData(),
+          skill: skillDict.skill,
+          skillDifficulty: this.skillDifficulty,
         }
       );
-
-      modalRef.componentInstance.suggestionId = this.suggestionId;
-      modalRef.componentInstance.question = this.question;
-      modalRef.componentInstance.questionId = '';
-      modalRef.componentInstance.questionStateData =
-        this.question.getStateData();
-      modalRef.componentInstance.skill = skillDict.skill;
-      modalRef.componentInstance.skillDifficulty = this.skillDifficulty;
 
       modalRef.result.then(
         change => {

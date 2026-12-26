@@ -15,7 +15,14 @@
  * @fileoverview Unit tests for Contribution Opportunities Service.
  */
 
-import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
+import {ContributorEditorModalComponent} from '../modal-templates/contributor-editor-modal.component';
+import {Question} from 'domain/question/question.model';
+import {Skill} from 'domain/skill/skill.model';
+import {
+  NgbActiveModal,
+  NgbModal,
+  NgbModalRef,
+} from '@ng-bootstrap/ng-bootstrap';
 import {
   ContributionOpportunitiesService,
   ExplorationOpportunitiesDict,
@@ -103,6 +110,31 @@ describe('Contribution Opportunities Service', () => {
     contributionOpportunitiesService = TestBed.inject(
       ContributionOpportunitiesService
     );
+  });
+
+  it('should open a fresh editor for an existing question suggestion', () => {
+    const dialog = new ContributorEditorModalComponent(new NgbActiveModal());
+    const modal = {componentInstance: dialog} as NgbModalRef;
+    const open = spyOn(ngbModal, 'open').and.returnValue(modal);
+    const question = Question.createDefaultQuestion(['skill']);
+    const inputs = {
+      question,
+      questionId: '',
+      questionStateData: question.getStateData(),
+      suggestionId: 'suggestion',
+      skill: jasmine.createSpyObj<Skill>('Skill', ['getId']),
+      skillDifficulty: 0.3,
+    };
+
+    expect(contributionOpportunitiesService.openQuestionEditor(inputs)).toBe(
+      modal
+    );
+    expect(open).toHaveBeenCalledWith(ContributorEditorModalComponent, {
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
+    });
+    expect(dialog.config).toEqual({module: 'SuggestQuestionModule', inputs});
   });
 
   it('should open login modal when user is not logged in', () => {
