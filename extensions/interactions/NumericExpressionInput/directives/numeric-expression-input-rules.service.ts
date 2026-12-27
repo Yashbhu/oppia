@@ -18,7 +18,7 @@
 
 import {Injectable} from '@angular/core';
 
-import nerdamer from 'nerdamer';
+import nerdamer from 'third-party-imports/nerdamer.import';
 
 import {MathInteractionsService} from 'services/math-interactions.service';
 import {NumericExpressionAnswer} from 'interactions/answer-defs';

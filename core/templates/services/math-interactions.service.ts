@@ -18,7 +18,7 @@
 
 import {Injectable} from '@angular/core';
 
-import nerdamer from 'nerdamer';
+import nerdamer from 'third-party-imports/nerdamer.import';
 
 import {AppConstants} from 'app.constants';
 
