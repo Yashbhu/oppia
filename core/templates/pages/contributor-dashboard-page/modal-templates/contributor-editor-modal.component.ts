@@ -17,8 +17,10 @@
  * when a user visits the dashboard.
  */
 
-import {Component, EventEmitter, Type} from '@angular/core';
+import {Component, EventEmitter, Optional, Type} from '@angular/core';
+import {MatBottomSheetRef} from '@angular/material/bottom-sheet';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {ConfirmOrCancelModal} from 'components/common-layout-directives/common-elements/confirm-or-cancel-modal.component';
 import type {TabModule} from 'components/lazy-tab/lazy-tab.component';
 import type {QuestionSuggestionModalValue} from './question-suggestion-review-modal.component';
 import type {
@@ -74,7 +76,7 @@ type EditorConfig =
   selector: 'oppia-contributor-editor-modal',
   templateUrl: './contributor-editor-modal.component.html',
 })
-export class ContributorEditorModalComponent {
+export class ContributorEditorModalComponent extends ConfirmOrCancelModal {
   config!: EditorConfig;
   subheading!: string;
   ready = false;
@@ -87,7 +89,13 @@ export class ContributorEditorModalComponent {
   readonly queuedSuggestionSummaryEmit =
     new EventEmitter<PendingSuggestionDict>();
 
-  constructor(public activeModal: NgbActiveModal) {}
+  constructor(
+    @Optional() activeModal: NgbActiveModal,
+    @Optional()
+    bottomSheetRef?: MatBottomSheetRef<ContributorEditorModalComponent>
+  ) {
+    super(activeModal, bottomSheetRef);
+  }
 
   readonly loadEditor = async (): Promise<Type<TabModule<object>>> => {
     const editors = await import('./contributor-editors.module');

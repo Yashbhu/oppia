@@ -16,8 +16,10 @@
  * @fileoverview Hosts for the topic and skill creation dialogs.
  */
 
-import {Component, Type} from '@angular/core';
+import {Component, Optional, Type} from '@angular/core';
+import {MatBottomSheetRef} from '@angular/material/bottom-sheet';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {ConfirmOrCancelModal} from 'components/common-layout-directives/common-elements/confirm-or-cancel-modal.component';
 import type {
   NewSkillEditorModule,
   NewTopicEditorModule,
@@ -27,22 +29,32 @@ import type {
   selector: 'oppia-new-topic-dialog',
   templateUrl: './creation-dialog.component.html',
 })
-export class NewTopicDialogComponent {
+export class NewTopicDialogComponent extends ConfirmOrCancelModal {
   ready = false;
   readonly loadEditor = async (): Promise<Type<NewTopicEditorModule>> =>
     (await import('./creation-editors.module')).NewTopicEditorModule;
 
-  constructor(public activeModal: NgbActiveModal) {}
+  constructor(
+    @Optional() activeModal: NgbActiveModal,
+    @Optional() bottomSheetRef?: MatBottomSheetRef<NewTopicDialogComponent>
+  ) {
+    super(activeModal, bottomSheetRef);
+  }
 }
 
 @Component({
   selector: 'oppia-new-skill-dialog',
   templateUrl: './creation-dialog.component.html',
 })
-export class NewSkillDialogComponent {
+export class NewSkillDialogComponent extends ConfirmOrCancelModal {
   ready = false;
   readonly loadEditor = async (): Promise<Type<NewSkillEditorModule>> =>
     (await import('./creation-editors.module')).NewSkillEditorModule;
 
-  constructor(public activeModal: NgbActiveModal) {}
+  constructor(
+    @Optional() activeModal: NgbActiveModal,
+    @Optional() bottomSheetRef?: MatBottomSheetRef<NewSkillDialogComponent>
+  ) {
+    super(activeModal, bottomSheetRef);
+  }
 }

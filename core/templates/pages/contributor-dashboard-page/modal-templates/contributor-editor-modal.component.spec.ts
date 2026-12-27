@@ -16,7 +16,9 @@
  * @fileoverview Tests for deferred contribution dialogs.
  */
 
+import {MatBottomSheetRef} from '@angular/material/bottom-sheet';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {Subject} from 'rxjs';
 import {ContributorEditorModalComponent} from './contributor-editor-modal.component';
 
 describe('Contributor editor modal', () => {
@@ -80,5 +82,20 @@ describe('Contributor editor modal', () => {
       ...inputs,
       editSuggestionEmitter: dialog.editSuggestionEmitter,
     });
+  });
+
+  it('should dismiss the bottom sheet while the editor is loading', () => {
+    const sheet: jasmine.SpyObj<
+      MatBottomSheetRef<ContributorEditorModalComponent>
+    > = jasmine.createSpyObj('MatBottomSheetRef', ['dismiss', 'keydownEvents']);
+    sheet.keydownEvents.and.returnValue(new Subject<KeyboardEvent>());
+    const modal = new NgbActiveModal();
+    spyOn(modal, 'dismiss');
+    const editor = new ContributorEditorModalComponent(modal, sheet);
+
+    editor.cancel();
+
+    expect(sheet.dismiss).toHaveBeenCalledWith('cancel');
+    expect(modal.dismiss).not.toHaveBeenCalled();
   });
 });

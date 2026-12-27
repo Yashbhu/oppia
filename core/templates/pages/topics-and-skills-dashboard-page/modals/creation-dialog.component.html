@@ -1,4 +1,4 @@
 <oppia-lazy-tab [loadTab]="loadEditor" (tabCreated)="ready = true"></oppia-lazy-tab>
-<button *ngIf="!ready" type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
+<button *ngIf="!ready" type="button" class="btn btn-secondary" (click)="cancel()">
   {{ 'I18N_MODAL_CANCEL_BUTTON' | translate }}
 </button>

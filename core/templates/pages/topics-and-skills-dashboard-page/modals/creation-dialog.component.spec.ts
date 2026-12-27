@@ -19,7 +19,9 @@
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
+import {MatBottomSheetRef} from '@angular/material/bottom-sheet';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {Subject} from 'rxjs';
 import {MockTranslatePipe} from 'tests/unit-test-utils';
 import {CreateNewSkillModalComponent} from './create-new-skill-modal.component';
 import {CreateNewTopicModalComponent} from './create-new-topic-modal.component';
@@ -72,5 +74,22 @@ describe('Creation dialogs', () => {
 
     const editor = await pendingEditor;
     expect(new editor().tab).toBe(CreateNewSkillModalComponent);
+  });
+
+  it('should dismiss the bottom sheet while the topic form is loading', () => {
+    const sheet: jasmine.SpyObj<MatBottomSheetRef<NewTopicDialogComponent>> =
+      jasmine.createSpyObj('MatBottomSheetRef', ['dismiss', 'keydownEvents']);
+    sheet.keydownEvents.and.returnValue(new Subject<KeyboardEvent>());
+    TestBed.configureTestingModule({
+      providers: [{provide: MatBottomSheetRef, useValue: sheet}],
+    });
+    const fixture = TestBed.createComponent(NewTopicDialogComponent);
+    fixture.detectChanges();
+
+    fixture.debugElement
+      .query(By.css('button'))
+      .triggerEventHandler('click', {});
+
+    expect(sheet.dismiss).toHaveBeenCalledWith('cancel');
   });
 });
