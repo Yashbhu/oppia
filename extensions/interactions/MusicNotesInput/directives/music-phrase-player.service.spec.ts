@@ -34,8 +34,8 @@ describe('MusicPhrasePlayerService', () => {
       Player: {
         stop: function () {},
       },
-      loadPlugin: function (options: {onsuccess: () => void}) {
-        options.onsuccess();
+      loadPlugin: function (options: unknown) {
+        (options as {onsuccess: () => void}).onsuccess();
       },
       chordOn: function () {},
       chordOff: function () {},
@@ -52,9 +52,11 @@ describe('MusicPhrasePlayerService', () => {
   }));
 
   it('should retry after the soundfont fails to load', fakeAsync(() => {
-    const load = spyOn(window.MIDI, 'loadPlugin').and.callFake(options => {
-      (options as {onerror: () => void}).onerror();
-    });
+    const load = spyOn(window.MIDI, 'loadPlugin').and.callFake(
+      (options: unknown) => {
+        (options as {onerror: () => void}).onerror();
+      }
+    );
     const failed = jasmine.createSpy('failed');
     musicPhrasePlayerService.playMusicPhrase([]).catch(failed);
     flush();

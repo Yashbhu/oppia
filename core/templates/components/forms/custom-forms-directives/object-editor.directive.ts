@@ -143,7 +143,7 @@ export class ObjectEditorComponent
     this.onTouch = fn;
   }
 
-  registerOnValidatorChange?(fn: () => void): void {
+  registerOnValidatorChange(fn: () => void): void {
     this.onValidatorChange = fn;
   }
 
