@@ -1,0 +1,129 @@
+name: Chrome 159 interaction startup
+on:
+  push:
+    branches: [experiment/chrome-interaction-check-24128]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [baseline, optimized]
+        shard: [3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Measure the same routes on the same host in both orders
+        env:
+          FIRST: ${{ matrix.first }}
+          SHARD: ${{ matrix.shard }}
+          CANDIDATE: 34b5ccee59f468c963e465d6e330a055cd80758f
+          BASE: 997c23dd5febb498913676f107ee30fac88393ab
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          uname -m
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          git diff --exit-code "$CANDIDATE" HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          git diff --exit-code "$BASE" "$CANDIDATE" -- . ':!core/templates' ':!extensions/interactions'
+          case "$SHARD" in
+            3) PAGES=exploration-editor,exploration-player,creator-dashboard ;;
+            4) PAGES=topics-and-skills-dashboard,story-editor ;;
+            *) exit 1 ;;
+          esac
+          git diff --exit-code "$BASE" HEAD -- .lighthouserc*.js core/tests scripts .github/actions
+          mkdir -p results
+          mapfile -t files < <(git diff --name-only "$BASE" "$CANDIDATE" -- core/templates extensions/interactions)
+          test "${#files[@]}" -gt 0
+          printf '%s\n' "${files[@]}" > results/changed-files.txt
+          lscpu | grep -E 'Architecture|CPU\(s\)|Model name' > results/host.txt
+          measure_pages() {
+            local arm=$1 ref=$2 status=0
+            git restore --source="$ref" --worktree -- assets/constants.ts core/feconf.py "${files[@]}"
+            git diff --exit-code "$ref" -- "${files[@]}"
+            echo "Building $arm with $(git rev-parse "$ref")"
+            python -m scripts.build --prod_env
+            mkdir -p evidence
+            google-chrome --version > evidence/browser.txt
+            printf '%s\n' "$(git rev-parse "$ref")" > evidence/revision.txt
+            sha256sum build/*.js > evidence/build.txt
+            wc -c build/*.js > evidence/asset-bytes.txt
+            sha256sum assets/constants.ts core/feconf.py > evidence/build-settings.txt
+            python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+            local observer=$!
+            python -m scripts.run_lighthouse_tests --shard "$SHARD" --pages "$PAGES" --skip_build --record_screen 2>&1 | tee evidence/lighthouse.log || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            if compgen -G '.lighthouseci/lhr-*.json' >/dev/null; then
+              mkdir -p evidence/reports
+              cp .lighthouseci/lhr-*.json evidence/reports/
+            fi
+            test -n "$(find evidence/reports -name '*.json' -print -quit)"
+            echo "$status" > evidence/exit-code.txt
+            test -f .lighthouseci/assertion-results.json
+            mv .lighthouseci evidence/final
+            sha256sum build/*.js > evidence/measured-build.txt
+            cmp evidence/build.txt evidence/measured-build.txt
+            mv evidence "results/$arm"
+          }
+          if [ "$FIRST" = baseline ]; then
+            measure_pages baseline "$BASE"
+            measure_pages optimized "$CANDIDATE"
+          else
+            measure_pages optimized "$CANDIDATE"
+            measure_pages baseline "$BASE"
+          fi
+          cat results/{baseline,optimized}/build-settings.txt
+          cmp results/{baseline,optimized}/build-settings.txt
+          test "$(cat results/optimized/exit-code.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.shard }}-${{ matrix.first }}-first
+          path: results
+          retention-days: 7
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Exercise code input, equation editors, rule services and unit conversions
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          mapfile -t specs < <(find core/templates/components/forms/custom-forms-directives/object-editor.directive.spec.ts core/templates/components/interaction-display/interaction-display.component.spec.ts core/templates/services/guppy-configuration.service.spec.ts core/templates/services/guppy-initialization.service.spec.ts core/templates/services/math-interactions.service.spec.ts core/templates/services/interaction-rules-registry.service.spec.ts core/templates/domain/objects/units.model.spec.ts core/templates/domain/objects/number-with-units.model.spec.ts extensions/objects/templates/algebraic-expression-editor.component.spec.ts extensions/objects/templates/math-equation-editor.component.spec.ts extensions/objects/templates/numeric-expression-editor.component.spec.ts extensions/interactions/AlgebraicExpressionInput extensions/interactions/CodeRepl extensions/interactions/MathEquationInput extensions/interactions/NumberWithUnits extensions/interactions/NumericExpressionInput -name "*.spec.ts" -print | sort -u)
+          test "${#specs[@]}" -eq 37
+          printf '%s\n' "${specs[@]}"
+          python -m scripts.run_frontend_tests --specs_to_run="$(IFS=,; echo "${specs[*]}")"
+  interaction-acceptance:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [preview-math-interactions, create-an-exploration-with-all-interactions]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: exploration-creator/${{ matrix.suite }}
+          viewport-type: desktop
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.suite }}
