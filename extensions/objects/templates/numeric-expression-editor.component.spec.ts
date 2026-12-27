@@ -28,7 +28,7 @@ import {NO_ERRORS_SCHEMA} from '@angular/core';
 describe('NumericExpressionEditor', () => {
   let fixture: ComponentFixture<NumericExpressionEditorComponent>;
   let component: NumericExpressionEditorComponent;
-  const originalGuppy = window.Guppy;
+  let originalGuppy: Guppy;
   const mockGuppyObject = {
     divId: '2',
     guppyInstance: {
@@ -68,6 +68,7 @@ describe('NumericExpressionEditor', () => {
     component = fixture.componentInstance;
     guppyInitializationService = TestBed.inject(GuppyInitializationService);
     deviceInfoService = TestBed.inject(DeviceInfoService);
+    originalGuppy = window.Guppy;
     window.Guppy = MockGuppy as unknown as Guppy;
   }));
 

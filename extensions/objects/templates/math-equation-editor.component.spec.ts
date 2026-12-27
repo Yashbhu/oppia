@@ -35,6 +35,7 @@ class MockTranslateService {
 }
 
 describe('MathEquationEditor', () => {
+  let originalGuppy: Guppy;
   let component: MathEquationEditorComponent;
   let fixture: ComponentFixture<MathEquationEditorComponent>;
   let guppyInitializationService: GuppyInitializationService;
@@ -83,16 +84,12 @@ describe('MathEquationEditor', () => {
     guppyInitializationService = TestBed.inject(GuppyInitializationService);
     fixture = TestBed.createComponent(MathEquationEditorComponent);
     component = fixture.componentInstance;
+    originalGuppy = window.Guppy;
     window.Guppy = MockGuppy as unknown as Guppy;
   });
 
   afterEach(() => {
-    // This throws "The operand of a 'delete' operator must be optional".
-    // We need to suppress this error because "Property Guppy is not an
-    // optional property in global interface Window. A property needs to
-    // be optional or have undefined as a union type in order to be deleted".
-    // @ts-ignore
-    delete window.Guppy;
+    window.Guppy = originalGuppy;
   });
 
   it('should add the change handler to guppy', () => {

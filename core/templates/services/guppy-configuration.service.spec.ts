@@ -65,12 +65,19 @@ class MockComponentB implements OnInit {
 let guppyConfigurationService: GuppyConfigurationService;
 
 describe('GuppyConfigurationService', () => {
+  let originalGuppy: Guppy;
+
   beforeEach(() => {
+    originalGuppy = window.Guppy;
     guppyConfigurationService = TestBed.inject(GuppyConfigurationService);
     window.Guppy = MockGuppy as unknown as Guppy;
     Guppy.kb = {
       k_syms: {},
     } as unknown as Object;
+  });
+
+  afterEach(() => {
+    window.Guppy = originalGuppy;
   });
 
   describe('Individual service', () => {
@@ -141,10 +148,12 @@ describe('GuppyConfigurationService', () => {
 
 describe('GuppyConfigurationService', () => {
   describe('Components calling the service', () => {
+    let originalGuppy: Guppy;
     let component: MockComponentB;
     let fixture: ComponentFixture<MockComponentB>;
 
     beforeEach(waitForAsync(() => {
+      originalGuppy = window.Guppy;
       TestBed.configureTestingModule({
         imports: [HttpClientTestingModule],
         declarations: [MockComponentB],
@@ -155,6 +164,10 @@ describe('GuppyConfigurationService', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(MockComponentB);
       component = fixture.componentInstance;
+    });
+
+    afterEach(() => {
+      window.Guppy = originalGuppy;
     });
 
     it('should configure guppy on the first initialization', () => {

@@ -51,12 +51,14 @@ class MockGuppy {
 }
 
 describe('GuppyInitializationService', () => {
+  let originalGuppy: Guppy;
   let guppyInitializationService: GuppyInitializationService;
   let lazyCssLoaderService: LazyCssLoaderService;
 
   beforeEach(() => {
     guppyInitializationService = TestBed.inject(GuppyInitializationService);
     lazyCssLoaderService = TestBed.inject(LazyCssLoaderService);
+    originalGuppy = window.Guppy;
     window.Guppy = MockGuppy as unknown as Guppy;
   });
 
@@ -71,6 +73,7 @@ describe('GuppyInitializationService', () => {
   };
 
   afterEach(() => {
+    window.Guppy = originalGuppy;
     MockGuppy.active_guppy = null;
     createdGuppyDivs.forEach(guppyDiv => guppyDiv.remove());
     createdGuppyDivs = [];
