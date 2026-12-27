@@ -18,6 +18,7 @@
 
 import {Injectable} from '@angular/core';
 
+import {AppConstants} from 'app.constants';
 import {loadPianoSoundfont} from 'third-party-imports/midi-js.import';
 
 export interface Note {
@@ -69,10 +70,12 @@ export class MusicPhrasePlayerService {
     // if the learner changes their selection while samples are loading.
     const request = ++this.latestRequest;
     if (!this.soundfontReady) {
-      this.soundfontReady = loadPianoSoundfont().catch(error => {
-        this.soundfontReady = undefined;
-        throw error;
-      });
+      this.soundfontReady = loadPianoSoundfont(AppConstants.DEV_MODE).catch(
+        error => {
+          this.soundfontReady = undefined;
+          throw error;
+        }
+      );
     }
     await this.soundfontReady;
     if (request === this.latestRequest) {

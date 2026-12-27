@@ -16,22 +16,14 @@
  * @fileoverview This file imports the MIDI.js library.
  */
 
-import {AppConstants} from 'app.constants';
 import 'midi/build/MIDI.js';
 window.Base64Binary = require('midi/inc/shim/Base64binary.js');
 
-var soundfontPath: string;
-
-if (AppConstants.DEV_MODE) {
-  soundfontPath = '/dist/oppia-angular/midi/examples/soundfont/';
-} else {
-  soundfontPath = '/build/midi/examples/soundfont/';
-}
-
-export const loadPianoSoundfont = (): Promise<void> => {
+export const loadPianoSoundfont = (devMode: boolean): Promise<void> => {
+  const assetsRoot = devMode ? '/dist/oppia-angular' : '/build';
   return new Promise((resolve, reject) => {
     MIDI.loadPlugin({
-      soundfontUrl: soundfontPath,
+      soundfontUrl: assetsRoot + '/midi/examples/soundfont/',
       instrument: 'acoustic_grand_piano',
       onsuccess: resolve,
       onerror: reject,

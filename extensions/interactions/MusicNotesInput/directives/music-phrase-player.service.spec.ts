@@ -18,6 +18,7 @@
 
 import {MusicPhrasePlayerService} from 'interactions/MusicNotesInput/directives/music-phrase-player.service';
 import {fakeAsync, flush, TestBed} from '@angular/core/testing';
+import {loadPianoSoundfont} from 'third-party-imports/midi-js.import';
 
 describe('MusicPhrasePlayerService', () => {
   let musicPhrasePlayerService: MusicPhrasePlayerService;
@@ -40,6 +41,26 @@ describe('MusicPhrasePlayerService', () => {
       chordOn: function () {},
       chordOff: function () {},
     };
+  });
+
+  it('should request the piano samples from the current build', async () => {
+    const load = spyOn(window.MIDI, 'loadPlugin').and.callThrough();
+
+    await loadPianoSoundfont(true);
+    expect(load).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        soundfontUrl: '/dist/oppia-angular/midi/examples/soundfont/',
+        instrument: 'acoustic_grand_piano',
+      })
+    );
+
+    await loadPianoSoundfont(false);
+    expect(load).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        soundfontUrl: '/build/midi/examples/soundfont/',
+        instrument: 'acoustic_grand_piano',
+      })
+    );
   });
 
   it('should load the soundfont only once across playback requests', fakeAsync(() => {
