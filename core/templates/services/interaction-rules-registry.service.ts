@@ -16,7 +16,7 @@
  * @fileoverview Service for getting the rules services of interactions.
  */
 
-import {Injectable} from '@angular/core';
+import {Injectable, Injector, Type} from '@angular/core';
 
 import {
   AlgebraicExpressionInputRulesService,
@@ -71,57 +71,34 @@ interface InteractionRulesService {
 
 @Injectable({providedIn: 'root'})
 export class InteractionRulesRegistryService {
-  private rulesServiceRegistry: Map<string, object>;
+  // Keep the service types here. Constructing every service upfront would
+  // initialize Math.js even for lessons with no NumberWithUnits interaction.
+  private readonly rulesServiceRegistry = new Map<string, Type<object>>(
+    Object.entries({
+      AlgebraicExpressionInputRulesService,
+      CodeReplRulesService,
+      ContinueRulesService,
+      DragAndDropSortInputRulesService,
+      EndExplorationRulesService,
+      FractionInputRulesService,
+      GraphInputRulesService,
+      ImageClickInputRulesService,
+      InteractiveMapRulesService,
+      ItemSelectionInputRulesService,
+      MathEquationInputRulesService,
+      MultipleChoiceInputRulesService,
+      MusicNotesInputRulesService,
+      NumberWithUnitsRulesService,
+      NumericExpressionInputRulesService,
+      NumericInputRulesService,
+      PencilCodeEditorRulesService,
+      RatioExpressionInputRulesService,
+      SetInputRulesService,
+      TextInputRulesService,
+    })
+  );
 
-  constructor(
-    private algebraicExpressionInputRulesService: AlgebraicExpressionInputRulesService,
-    private codeReplRulesService: CodeReplRulesService,
-    private continueRulesService: ContinueRulesService,
-    private dragAndDropSortInputRulesService: DragAndDropSortInputRulesService,
-    private endExplorationRulesService: EndExplorationRulesService,
-    private fractionInputRulesService: FractionInputRulesService,
-    private graphInputRulesService: GraphInputRulesService,
-    private imageClickInputRulesService: ImageClickInputRulesService,
-    private interactiveMapRulesService: InteractiveMapRulesService,
-    private itemSelectionInputRulesService: ItemSelectionInputRulesService,
-    private mathEquationInputRulesService: MathEquationInputRulesService,
-    private multipleChoiceInputRulesService: MultipleChoiceInputRulesService,
-    private musicNotesInputRulesService: MusicNotesInputRulesService,
-    private numberWithUnitsRulesService: NumberWithUnitsRulesService,
-    private numericExpressionInputRulesService: NumericExpressionInputRulesService,
-    private numericInputRulesService: NumericInputRulesService,
-    private pencilCodeEditorRulesService: PencilCodeEditorRulesService,
-    private ratioExpressionInputRulesService: RatioExpressionInputRulesService,
-    private setInputRulesService: SetInputRulesService,
-    private textInputRulesService: TextInputRulesService
-  ) {
-    this.rulesServiceRegistry = new Map(
-      Object.entries({
-        AlgebraicExpressionInputRulesService:
-          this.algebraicExpressionInputRulesService,
-        CodeReplRulesService: this.codeReplRulesService,
-        ContinueRulesService: this.continueRulesService,
-        DragAndDropSortInputRulesService: this.dragAndDropSortInputRulesService,
-        EndExplorationRulesService: this.endExplorationRulesService,
-        FractionInputRulesService: this.fractionInputRulesService,
-        GraphInputRulesService: this.graphInputRulesService,
-        ImageClickInputRulesService: this.imageClickInputRulesService,
-        InteractiveMapRulesService: this.interactiveMapRulesService,
-        ItemSelectionInputRulesService: this.itemSelectionInputRulesService,
-        MathEquationInputRulesService: this.mathEquationInputRulesService,
-        MultipleChoiceInputRulesService: this.multipleChoiceInputRulesService,
-        MusicNotesInputRulesService: this.musicNotesInputRulesService,
-        NumberWithUnitsRulesService: this.numberWithUnitsRulesService,
-        NumericExpressionInputRulesService:
-          this.numericExpressionInputRulesService,
-        NumericInputRulesService: this.numericInputRulesService,
-        PencilCodeEditorRulesService: this.pencilCodeEditorRulesService,
-        RatioExpressionInputRulesService: this.ratioExpressionInputRulesService,
-        SetInputRulesService: this.setInputRulesService,
-        TextInputRulesService: this.textInputRulesService,
-      })
-    );
-  }
+  constructor(private injector: Injector) {}
 
   getRulesServiceByInteractionId(
     interactionId: string
@@ -129,12 +106,12 @@ export class InteractionRulesRegistryService {
     if (!interactionId) {
       throw new Error('Interaction ID must not be empty');
     }
-    const rulesServiceName = interactionId + 'RulesService';
-    if (!this.rulesServiceRegistry.has(rulesServiceName)) {
+    const service = this.rulesServiceRegistry.get(
+      interactionId + 'RulesService'
+    );
+    if (!service) {
       throw new Error('Unknown interaction ID: ' + interactionId);
     }
-    return this.rulesServiceRegistry.get(
-      rulesServiceName
-    ) as InteractionRulesService;
+    return this.injector.get(service) as InteractionRulesService;
   }
 }
