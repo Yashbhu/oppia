@@ -51,6 +51,36 @@ describe('Object editor directive', () => {
     expect(component.value).toBeFalse();
   });
 
+  it('should load Guppy only for editors that accept formulas', async () => {
+    const loadGuppy = spyOn(component, 'loadGuppy').and.callThrough();
+    await component.loadEditors('boolean');
+    expect(loadGuppy).not.toHaveBeenCalled();
+
+    for (const name of [
+      'algebraic-expression',
+      'math-equation',
+      'numeric-expression',
+    ]) {
+      loadGuppy.calls.reset();
+      await component.loadEditors(name);
+      expect(loadGuppy).toHaveBeenCalledTimes(1);
+      expect(Guppy.configure).toBeDefined();
+    }
+  });
+
+  it('should keep a formula field invalid if Guppy fails to load', async () => {
+    component.objType = 'MathEquation';
+    spyOn(component, 'loadGuppy').and.rejectWith(new Error('Download failed'));
+
+    await component.ngAfterViewInit();
+
+    expect(component.componentRef).toBeUndefined();
+    expect(component.validate(new FormControl())).toEqual({
+      editorLoadFailed: false,
+    });
+    expect(logError).toHaveBeenCalledWith('Could not load the object editor.');
+  });
+
   it('should ignore a load that finishes after closing the editor', async () => {
     const pending = component.ngAfterViewInit();
     fixture.destroy();

@@ -164,8 +164,25 @@ export class ObjectEditorComponent
     private viewContainerRef: ViewContainerRef
   ) {}
 
-  loadEditors(): Promise<typeof import('objects/object-components.module')> {
-    return import('objects/object-components.module');
+  loadGuppy(): Promise<typeof import('third-party-imports/guppy.import')> {
+    return import('third-party-imports/guppy.import');
+  }
+
+  loadEditors(
+    editorName: string
+  ): Promise<typeof import('objects/object-components.module')> {
+    const editors = import('objects/object-components.module');
+    // Math editors access Guppy when Angular creates their views.
+    if (
+      ['algebraic-expression', 'math-equation', 'numeric-expression'].includes(
+        editorName
+      )
+    ) {
+      return Promise.all([editors, this.loadGuppy()]).then(
+        ([loadedEditors]) => loadedEditors
+      );
+    }
+    return editors;
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -180,7 +197,7 @@ export class ObjectEditorComponent
     }
     // These editors depend on drawing, map and formula libraries. Most
     // forms only use built-in schema fields and never need this module.
-    const editors = await this.loadEditors().catch(() => null);
+    const editors = await this.loadEditors(editorName).catch(() => null);
     if (this.componentSubscriptions.closed) {
       return;
     }
