@@ -26,25 +26,22 @@ import {MaterialModule} from 'modules/material.module';
 import {RichTextComponentsModule} from 'rich_text_components/rich-text-components.module';
 import {BackgroundBannerModule} from './common-layout-directives/common-elements/background-banner.module';
 import {CommonElementsModule} from './common-layout-directives/common-elements/common-elements.module';
+import {CurriculumControlsModule} from './curriculum-controls.module';
 import {SharedFormsModule} from './forms/shared-forms.module';
 import {ConfirmQuestionExitModalComponent} from './question-directives/modal-templates/confirm-question-exit-modal.component';
 import {CreateNewSkillModalComponent} from 'pages/topics-and-skills-dashboard-page/modals/create-new-skill-modal.component';
 import {EditThumbnailModalComponent} from './forms/custom-forms-directives/edit-thumbnail-modal.component';
-import {FilteredChoicesFieldComponent} from './filter-fields/filtered-choices-field/filtered-choices-field.component';
 import {ImageUploaderComponent} from './forms/custom-forms-directives/image-uploader.component';
 import {ImageUploaderModalComponent} from './forms/custom-forms-directives/image-uploader-modal.component';
-import {MultiSelectionFieldComponent} from './filter-fields/multi-selection-field/multi-selection-field.component';
 import {PreviewThumbnailComponent} from 'pages/topic-editor-page/modal-templates/preview-thumbnail.component';
 import {ReviewMaterialEditorComponent} from './review-material-editor/review-material-editor.component';
 import {RubricsEditorComponent} from './rubrics-editor/rubrics-editor.component';
 import {SavePendingChangesModalComponent} from './save-pending-changes/save-pending-changes-modal.component';
 import {SelectSkillModalComponent} from './skill-selector/select-skill-modal.component';
-import {SkillSelectorComponent} from './skill-selector/skill-selector.component';
 import {StaleTabInfoModalComponent} from './stale-tab-info/stale-tab-info-modal.component';
 import {SummaryListHeaderComponent} from './state-directives/answer-group-editor/summary-list-header.component';
 import {ThumbnailDisplayComponent} from './forms/custom-forms-directives/thumbnail-display.component';
 import {ThumbnailUploaderComponent} from './forms/custom-forms-directives/thumbnail-uploader.component';
-import {TopicsAndSkillsDashboardNavbarBreadcrumbComponent} from 'pages/topics-and-skills-dashboard-page/navbar/topics-and-skills-dashboard-navbar-breadcrumb.component';
 import {UnsavedChangesStatusInfoModalComponent} from './unsaved-changes-status-info/unsaved-changes-status-info-modal.component';
 import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-editor.component';
 
@@ -54,6 +51,7 @@ import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-edi
     BaseModule,
     CommonElementsModule,
     CommonModule,
+    CurriculumControlsModule,
     DragDropModule,
     FormsModule,
     MaterialModule,
@@ -66,21 +64,17 @@ import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-edi
     ConfirmQuestionExitModalComponent,
     CreateNewSkillModalComponent,
     EditThumbnailModalComponent,
-    FilteredChoicesFieldComponent,
     ImageUploaderComponent,
     ImageUploaderModalComponent,
-    MultiSelectionFieldComponent,
     PreviewThumbnailComponent,
     ReviewMaterialEditorComponent,
     RubricsEditorComponent,
     SavePendingChangesModalComponent,
     SelectSkillModalComponent,
-    SkillSelectorComponent,
     StaleTabInfoModalComponent,
     SummaryListHeaderComponent,
     ThumbnailDisplayComponent,
     ThumbnailUploaderComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     UnsavedChangesStatusInfoModalComponent,
     UrlFragmentEditorComponent,
   ],
@@ -89,6 +83,7 @@ import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-edi
     BaseModule,
     CommonElementsModule,
     CommonModule,
+    CurriculumControlsModule,
     DragDropModule,
     FormsModule,
     MaterialModule,
@@ -99,20 +94,16 @@ import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-edi
     ConfirmQuestionExitModalComponent,
     CreateNewSkillModalComponent,
     EditThumbnailModalComponent,
-    FilteredChoicesFieldComponent,
     ImageUploaderComponent,
     ImageUploaderModalComponent,
-    MultiSelectionFieldComponent,
     PreviewThumbnailComponent,
     ReviewMaterialEditorComponent,
     RubricsEditorComponent,
     SavePendingChangesModalComponent,
     SelectSkillModalComponent,
-    SkillSelectorComponent,
     SummaryListHeaderComponent,
     ThumbnailDisplayComponent,
     ThumbnailUploaderComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     UrlFragmentEditorComponent,
   ],
 })
