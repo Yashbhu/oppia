@@ -82,6 +82,25 @@ describe('Opportunities List Component', () => {
     component.ngOnDestroy();
   });
 
+  it('should show lightweight placeholders until the first page loads', fakeAsync(() => {
+    component.loadOpportunities = () =>
+      Promise.resolve({opportunitiesDicts: [], more: false});
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const placeholder = element.querySelector<HTMLElement>(
+      '.e2e-test-opportunity-loading-placeholder'
+    );
+    expect(placeholder?.hidden).toBeFalse();
+    expect(placeholder?.querySelectorAll('lazy-loading').length).toBe(2);
+    expect(element.querySelector('oppia-opportunities-list-item')).toBeNull();
+
+    tick();
+    fixture.detectChanges();
+
+    expect(placeholder?.hidden).toBeTrue();
+    expect(placeholder?.children.length).toBe(0);
+  }));
+
   describe('when clicking on page number ', () => {
     const mockActiveLanguageEventEmitter = new EventEmitter();
     const mockActiveTopicEventEmitter = new EventEmitter();

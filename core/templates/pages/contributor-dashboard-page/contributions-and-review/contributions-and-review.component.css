@@ -187,6 +187,10 @@
   width: 90%;
 }
 
+.oppia-contributions-loading {
+  display: block;
+  height: 120px;
+}
 .oppia-login-required {
   height: 100%;
   width: 100%;

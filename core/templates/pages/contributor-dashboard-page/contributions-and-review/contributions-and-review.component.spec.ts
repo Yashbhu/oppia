@@ -616,6 +616,27 @@ describe('Contributions and review component', () => {
     fixture.destroy();
   });
 
+  it('should create the list only when permissions select the first tab', fakeAsync(() => {
+    const dashboard = TestBed.createComponent(ContributionsAndReview);
+    const element: HTMLElement = dashboard.nativeElement;
+    dashboard.detectChanges();
+
+    expect(element.querySelector('oppia-opportunities-list')).toBeNull();
+    expect(
+      element.querySelector('.e2e-test-opportunity-loading-placeholder')
+    ).toBeTruthy();
+
+    flushMicrotasks();
+    dashboard.detectChanges();
+
+    expect(dashboard.componentInstance.activeTabSubtype).toBe('add_question');
+    expect(element.querySelectorAll('oppia-opportunities-list').length).toBe(1);
+    expect(
+      element.querySelector('.e2e-test-opportunity-loading-placeholder')
+    ).toBeNull();
+    dashboard.destroy();
+  }));
+
   describe('when user is allowed to review questions', () => {
     it('should open call openQuestionSuggestionModal', fakeAsync(() => {
       let eventEmitter = new EventEmitter();

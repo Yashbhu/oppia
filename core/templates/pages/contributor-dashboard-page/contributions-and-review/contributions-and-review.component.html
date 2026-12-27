@@ -130,7 +130,9 @@
           </button>
           <div class="oppia-contributions-back-button-label">Back to lessons</div>
         </div>
-        <oppia-opportunities-list [loadOpportunities]="loadOpportunities.bind(this)"
+        <lazy-loading *ngIf="!activeTabType" class="oppia-contributions-loading e2e-test-opportunity-loading-placeholder"></lazy-loading>
+        <oppia-opportunities-list *ngIf="activeTabType"
+                                  [loadOpportunities]="loadOpportunities.bind(this)"
                                   [filterByTopic]="activeReviewTab"
                                   [loadMoreOpportunities]="loadMoreOpportunities.bind(this)"
                                   (clickActionButton)="onClickViewSuggestion($event)"

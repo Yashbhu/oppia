@@ -1,3 +1,10 @@
+.oppia-opportunity-placeholder {
+  display: block;
+  height: 120px;
+  margin-bottom: -20px;
+  margin-top: 12px;
+  width: 100%;
+}
 .oppia-search-bar {
   margin-bottom: 20px;
 }
