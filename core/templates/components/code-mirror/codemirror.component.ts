@@ -58,7 +58,11 @@ export class CodeMirrorComponent implements AfterViewInit, OnChanges {
   codemirror: CodeMirror.Editor | undefined;
   autoFocus = false;
 
-  constructor() {}
+  constructor() {
+    // Plain text fields also use the schema editor. Only initialize the
+    // CodeMirror modes when Angular creates an actual code editor.
+    require('third-party-imports/codemirror.import');
+  }
 
   updateValue(val: string): void {
     this.value = val;

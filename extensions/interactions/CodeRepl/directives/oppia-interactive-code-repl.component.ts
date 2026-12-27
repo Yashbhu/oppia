@@ -100,6 +100,7 @@ export class InteractiveCodeReplComponent
   ) {}
 
   ngOnInit(): void {
+    require('third-party-imports/codemirror.import');
     this.lazyCssLoaderService.loadCss(KNOWN_CSS.CODEMIRROR);
     this.componentSubscriptions.add(
       this.playerPositionService.onNewCardAvailable.subscribe(

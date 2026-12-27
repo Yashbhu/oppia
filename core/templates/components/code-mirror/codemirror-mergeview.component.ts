@@ -61,6 +61,7 @@ export class CodemirrorMergeviewComponent
   ) {}
 
   ngOnInit(): void {
+    require('third-party-imports/codemirror.import');
     this.lazyCssLoaderService.loadCss(KNOWN_CSS.CODEMIRROR);
     // Require CodeMirror.
     if (

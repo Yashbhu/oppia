@@ -16,7 +16,6 @@
  * @fileoverview Component for a schema-based editor for unicode strings.
  */
 
-import 'third-party-imports/codemirror.import';
 import {
   Component,
   EventEmitter,
@@ -34,7 +33,7 @@ import {
   Validator,
 } from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
-import CodeMirror from 'codemirror';
+import type CodeMirror from 'codemirror';
 import 'components/code-mirror/codemirror.component';
 import {StateCustomizationArgsService} from 'components/state-editor/state-editor-properties-services/state-customization-args.service';
 import {Subscription} from 'rxjs';

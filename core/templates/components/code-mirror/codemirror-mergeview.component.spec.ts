@@ -41,6 +41,12 @@ describe('Oppia CodeMirror Component', () => {
     spyOn(zone, 'runOutsideAngular').and.callFake((fn: Function) => fn());
   }));
 
+  it('should load the merge add-on without first opening a code editor', () => {
+    component.ngOnInit();
+
+    expect(window.CodeMirror.MergeView).toBeDefined();
+  });
+
   it('should throw error if codemirror is undefined', () => {
     spyOnProperty(windowRef, 'nativeWindow').and.returnValue({} as Window);
     expect(() => {
