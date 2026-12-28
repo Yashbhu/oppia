@@ -318,3 +318,25 @@ describe('Interaction Rules Registry Service', () => {
     ).toBe(textInputRulesService);
   });
 });
+
+describe('Interaction rule initialization', () => {
+  it('should create the units service only when its rules are requested', () => {
+    const createService = jasmine
+      .createSpy('createService')
+      .and.returnValue({});
+    TestBed.configureTestingModule({
+      providers: [
+        NormalizeWhitespacePipe,
+        NormalizeWhitespacePunctuationAndCasePipe,
+        {provide: NumberWithUnitsRulesService, useFactory: createService},
+      ],
+    });
+
+    const registry = TestBed.inject(InteractionRulesRegistryService);
+    registry.getRulesServiceByInteractionId('TextInput');
+    expect(createService).not.toHaveBeenCalled();
+
+    registry.getRulesServiceByInteractionId('NumberWithUnits');
+    expect(createService).toHaveBeenCalledTimes(1);
+  });
+});
