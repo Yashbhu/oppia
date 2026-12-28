@@ -19,6 +19,12 @@
 import {Units} from 'domain/objects/units.model';
 
 describe('Units', () => {
+  it('should compare units across successive calculations', () => {
+    const metre = Units.parseUnit('1 m');
+    expect(metre.equals(Units.parseUnit('100 cm'))).toBeTrue();
+    expect(metre.equals(Units.parseUnit('100 mm'))).toBeFalse();
+  });
+
   it('should test the createCurrencyUnits function', () => {
     const spy = spyOn(Units, 'createCurrencyUnits');
     Units.createCurrencyUnits();

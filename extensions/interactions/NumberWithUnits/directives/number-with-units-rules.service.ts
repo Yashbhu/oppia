@@ -18,7 +18,7 @@
 
 import {Injectable} from '@angular/core';
 
-import {unit} from 'mathjs';
+import {Units} from 'domain/objects/units.model';
 
 import {NumberWithUnits} from 'domain/objects/number-with-units.model';
 import {UtilsService} from 'services/utils.service';
@@ -84,6 +84,6 @@ export class NumberWithUnitsRulesService {
     var answerString = answerObject.toMathjsCompatibleString();
     var inputsString = inputsObject.toMathjsCompatibleString();
 
-    return unit(answerString).equals(unit(inputsString));
+    return Units.parseUnit(answerString).equals(Units.parseUnit(inputsString));
   }
 }
