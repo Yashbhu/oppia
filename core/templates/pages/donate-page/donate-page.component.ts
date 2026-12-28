@@ -57,6 +57,7 @@ interface Learner {
   styleUrls: ['./donate-page.component.css'],
 })
 export class DonatePageComponent implements OnInit {
+  showInlineDonationBox = false;
   donationValues: DonationValue[] = [
     {
       amount: '10',
