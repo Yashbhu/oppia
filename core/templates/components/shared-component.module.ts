@@ -20,12 +20,6 @@ import 'zone.js';
 // Modules.
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
-import {AngularFireModule} from '@angular/fire/compat';
-import {
-  AngularFireAuth,
-  AngularFireAuthModule,
-  USE_EMULATOR,
-} from '@angular/fire/compat/auth';
 import {CustomFormsComponentsModule} from './forms/custom-forms-directives/custom-form-components.module';
 import {DynamicContentModule} from './interaction-display/dynamic-content.module';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -183,7 +177,6 @@ import {StringUtilityPipesModule} from 'filters/string-utility-filters/string-ut
 import {SummarizeNonnegativeNumberPipe} from 'filters/summarize-nonnegative-number.pipe';
 
 // Services.
-import {AuthService} from 'services/auth.service';
 
 // Miscellaneous.
 import {StaleTabInfoModalComponent} from './stale-tab-info/stale-tab-info-modal.component';
@@ -251,22 +244,12 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     SharedFormsModule,
     RecommendationsModule,
     StringUtilityPipesModule,
-    AngularFireModule.initializeApp(AuthService.firebaseConfig),
-    AngularFireAuthModule,
     MatProgressSpinnerModule,
     NgbModalModule,
     TranslateModule,
     DynamicComponentModule,
     DirectivesModule,
     NgbModule,
-  ],
-
-  providers: [
-    AngularFireAuth,
-    {
-      provide: USE_EMULATOR,
-      useValue: AuthService.firebaseEmulatorConfig,
-    },
   ],
 
   declarations: [
