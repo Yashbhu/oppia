@@ -21,8 +21,8 @@ import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {NgbTooltipModule, NgbModalModule} from '@ng-bootstrap/ng-bootstrap';
-import {DynamicContentModule} from 'components/interaction-display/dynamic-content.module';
 import {MaterialModule} from 'modules/material.module';
+import {RteHelperModalComponent} from 'services/rte-helper-modal.component';
 import {SharedPipesModule} from 'filters/shared-pipes.module';
 import {TranslateModule} from '@ngx-translate/core';
 import {CustomFormsComponentsModule} from './custom-forms-directives/custom-form-components.module';
@@ -53,7 +53,6 @@ import {MarkTranslationsAsNeedingUpdateModalComponent} from './forms-templates/m
     CustomFormsComponentsModule,
     OppiaCkEditor4Module,
     DirectivesModule,
-    DynamicContentModule,
     FormsModule,
     MatInputModule,
     MaterialModule,
@@ -66,6 +65,7 @@ import {MarkTranslationsAsNeedingUpdateModalComponent} from './forms-templates/m
   declarations: [
     AudioSliderComponent,
     ApplyValidationDirective,
+    RteHelperModalComponent,
     SchemaBasedBoolEditorComponent,
     SchemaBasedChoicesEditorComponent,
     SchemaBasedCustomEditorComponent,
@@ -84,6 +84,7 @@ import {MarkTranslationsAsNeedingUpdateModalComponent} from './forms-templates/m
     AudioSliderComponent,
     ApplyValidationDirective,
     CustomFormsComponentsModule,
+    RteHelperModalComponent,
     SchemaBasedBoolEditorComponent,
     SchemaBasedChoicesEditorComponent,
     SchemaBasedCustomEditorComponent,
