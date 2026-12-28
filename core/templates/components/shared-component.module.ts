@@ -26,6 +26,7 @@ import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MaterialModule} from 'modules/material.module';
 import {SharedFormsModule} from './forms/shared-forms.module';
 import {RecommendationsModule} from './recommendations/recommendations.module';
+import {CurriculumControlsModule} from './curriculum-controls.module';
 import {CommonElementsModule} from './common-layout-directives/common-elements/common-elements.module';
 import {RichTextComponentsModule} from '../../../extensions/rich_text_components/rich-text-components.module';
 import {CodeMirrorModule} from './code-mirror/codemirror.module';
@@ -46,7 +47,6 @@ import {KeyboardShortcutHelpModalComponent} from 'components/keyboard-shortcut-h
 import {StateSkillEditorComponent} from 'components/state-editor/state-skill-editor/state-skill-editor.component';
 import {SelectSkillModalComponent} from './skill-selector/select-skill-modal.component';
 import {SharingLinksComponent} from './common-layout-directives/common-elements/sharing-links.component';
-import {SkillSelectorComponent} from './skill-selector/skill-selector.component';
 import {ProfileLinkImageComponent} from 'components/profile-link-directives/profile-link-image.component';
 import {ProfileLinkTextComponent} from 'components/profile-link-directives/profile-link-text.component';
 import {AudioFileUploaderComponent} from './forms/custom-forms-directives/audio-file-uploader.component';
@@ -56,7 +56,6 @@ import {ExplorationSummaryTileComponent} from './summary-tile/exploration-summar
 import {PracticeTabComponent} from 'pages/topic-viewer-page/deprecations/practice-tab/practice-tab.component';
 import {CollectionSummaryTileComponent} from './summary-tile/collection-summary-tile.component';
 import {TakeBreakModalComponent} from 'pages/exploration-player-page/new-lesson-player/conversation-skin-components/conversation-display-components/take-break-modal.component';
-import {TopicsAndSkillsDashboardNavbarBreadcrumbComponent} from 'pages/topics-and-skills-dashboard-page/navbar/topics-and-skills-dashboard-navbar-breadcrumb.component';
 import {ThreadTableComponent} from 'pages/exploration-editor-page/feedback-tab/thread-table/thread-table.component';
 import {SummaryListHeaderComponent} from './state-directives/answer-group-editor/summary-list-header.component';
 import {OutcomeEditorComponent} from './state-directives/outcome-editor/outcome-editor.component';
@@ -87,8 +86,6 @@ import {DisplaySolutionInterstititalModalComponent} from 'pages/exploration-play
 import {DisplayHintModalComponent} from 'pages/exploration-player-page/current-lesson-player/modals/display-hint-modal.component';
 import {HintAndSolutionButtonsComponent} from './button-directives/hint-and-solution-buttons.component';
 import {SubtopicSummaryTileComponent} from './summary-tile/subtopic-summary-tile.component';
-import {FilteredChoicesFieldComponent} from './filter-fields/filtered-choices-field/filtered-choices-field.component';
-import {MultiSelectionFieldComponent} from './filter-fields/multi-selection-field/multi-selection-field.component';
 import {ScoreRingComponent} from './score-ring/score-ring.component';
 import {CompletionGraphComponent} from './statistics-directives/completion-graph.component';
 import {TutorCardComponent} from 'pages/exploration-player-page/current-lesson-player/learner-experience/tutor-card.component';
@@ -227,6 +224,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     MatMenuModule,
     CustomFormsComponentsModule,
     CommonElementsModule,
+    CurriculumControlsModule,
     CodeMirrorModule,
     RouterModule,
     MaterialModule,
@@ -291,7 +289,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DisplayNewHintModalComponent,
     ExplorationFooterComponent,
     ExplorationSummaryTileComponent,
-    FilteredChoicesFieldComponent,
     FeedbackPopupComponent,
     PracticeTabComponent,
     CollectionSummaryTileComponent,
@@ -306,7 +303,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ImageUploaderModalComponent,
     KeyboardShortcutHelpModalComponent,
     LearnerAnswerInfoCard,
-    MultiSelectionFieldComponent,
     OnScreenKeyboardComponent,
     OutcomeDestinationEditorComponent,
     OutcomeIfStuckDestinationEditorComponent,
@@ -326,7 +322,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     SelectSkillModalComponent,
     SharingLinksComponent,
     ShareLessonModalComponent,
-    SkillSelectorComponent,
     SkillMasteryViewerComponent,
     StateContentEditorComponent,
     StateHintsEditorComponent,
@@ -343,7 +338,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DonationBoxModalComponent,
     ThumbnailDisplayComponent,
     ThreadTableComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     TutorCardComponent,
     SummarizeNonnegativeNumberPipe,
     UploadActivityModalComponent,
@@ -426,6 +420,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     BackgroundBannerModule,
     BaseModule,
     CommonElementsModule,
+    CurriculumControlsModule,
     CodeMirrorModule,
     DragDropModule,
     DynamicContentModule,
@@ -482,8 +477,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     FeedbackPopupComponent,
     CheckpointCelebrationModalComponent,
     LearnerAnswerInfoCard,
-    MultiSelectionFieldComponent,
-    FilteredChoicesFieldComponent,
     PracticeTabComponent,
     CollectionSummaryTileComponent,
     HintAndSolutionButtonsComponent,
@@ -515,7 +508,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     SelectSkillModalComponent,
     SharingLinksComponent,
     ShareLessonModalComponent,
-    SkillSelectorComponent,
     StorySummaryTileComponent,
     SubtopicSummaryTileComponent,
     SummaryListHeaderComponent,
@@ -528,7 +520,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ThumbnailDisplayComponent,
     ThumbnailUploaderComponent,
     EditThumbnailModalComponent,
-    TopicsAndSkillsDashboardNavbarBreadcrumbComponent,
     TutorCardComponent,
     UploadActivityModalComponent,
     SummarizeNonnegativeNumberPipe,

@@ -21,7 +21,7 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {SkillCreationBackendApiService} from 'domain/skill/skill-creation-backend-api.service';
 import {TopicsAndSkillsDashboardBackendApiService} from 'domain/topics_and_skills_dashboard/topics-and-skills-dashboard-backend-api.service';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
-import {CreateNewSkillModalComponent} from 'pages/topics-and-skills-dashboard-page/modals/create-new-skill-modal.component';
+import {NewSkillDialogComponent} from 'pages/topics-and-skills-dashboard-page/modals/creation-dialog.component';
 import {AlertsService} from 'services/alerts.service';
 import {WindowRef} from 'services/contextual/window-ref.service';
 import {ImageLocalStorageService} from 'services/image-local-storage.service';
@@ -44,7 +44,7 @@ export class CreateNewSkillModalService {
   ) {}
 
   createNewSkill(topicsIds: string[] = []): void {
-    const modalRef = this.ngbModal.open(CreateNewSkillModalComponent, {
+    const modalRef = this.ngbModal.open(NewSkillDialogComponent, {
       windowClass: 'create-new-skill-modal',
       backdrop: 'static',
     });

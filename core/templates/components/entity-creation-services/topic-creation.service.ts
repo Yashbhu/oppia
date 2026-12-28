@@ -21,7 +21,7 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {TopicCreationBackendApiService} from 'domain/topic/topic-creation-backend-api.service';
 import {TopicsAndSkillsDashboardBackendApiService} from 'domain/topics_and_skills_dashboard/topics-and-skills-dashboard-backend-api.service';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
-import {CreateNewTopicModalComponent} from 'pages/topics-and-skills-dashboard-page/modals/create-new-topic-modal.component';
+import {NewTopicDialogComponent} from 'pages/topics-and-skills-dashboard-page/modals/creation-dialog.component';
 import {AlertsService} from 'services/alerts.service';
 import {PageContextService} from 'services/page-context.service';
 import {WindowRef} from 'services/contextual/window-ref.service';
@@ -50,7 +50,7 @@ export class TopicCreationService {
       return;
     }
     this.pageContextService.setImageSaveDestinationToLocalStorage();
-    let modalRef = this.ngbModal.open(CreateNewTopicModalComponent, {
+    let modalRef = this.ngbModal.open(NewTopicDialogComponent, {
       backdrop: 'static',
       windowClass: 'create-new-topic',
     });
