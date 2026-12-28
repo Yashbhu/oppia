@@ -1,0 +1,215 @@
+name: Chrome 159 Lighthouse and Angular startup
+on:
+  push:
+    branches: [experiment/chrome-bootstrap-check-24128]
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "5ca94aa3869d7eaf993da56bbacaf0e05b7b1e1f"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Build fresh production assets
+        run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - name: Run unmodified Lighthouse checks
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          google-chrome --version | tee evidence/browser.txt
+          git rev-parse HEAD^ > evidence/revision.txt
+          lscpu | grep -E 'Architecture|CPU\(s\)|Model name' > evidence/host.txt
+          sha256sum build/*.js > evidence/build.txt
+          grep -l __Zone_disable_ build/*.js | tee evidence/zone-bundles.txt
+          test "$(wc -l < evidence/zone-bundles.txt)" -eq 1
+          grep -q "^build/polyfills[.]" evidence/zone-bundles.txt
+          python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          code=0
+          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log || code=$?
+          echo "$code" > evidence/exit-code.txt
+          sha256sum build/*.js > evidence/measured-build.txt
+          cmp evidence/build.txt evidence/measured-build.txt
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chrome-159-shard-${{ matrix.shard }}
+          path: |
+            evidence
+            .lighthouseci
+          include-hidden-files: true
+          retention-days: 7
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "5ca94aa3869d7eaf993da56bbacaf0e05b7b1e1f"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Run the full frontend suite with coverage
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          python -m scripts.run_frontend_tests --check_coverage
+      - name: Check TypeScript
+        run: python -m scripts.run_typescript_checks
+      - name: Run strict TypeScript checks
+        run: python -m scripts.run_typescript_checks --strict_checks
+  dashboard-acceptance:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: curriculum-admin
+            suite: create-publish-unpublish-and-delete-the-topic-and-skill
+          - role: curriculum-admin
+            suite: create-skill-with-workedexamples
+          - role: practice-question-reviewer
+            suite: review-submitted-questions
+          - role: translation-submitter
+            suite: translate-exploration-in-target-language
+          - role: topic-manager
+            suite: assign-unassign-and-merge-skills-in-skill-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "5ca94aa3869d7eaf993da56bbacaf0e05b7b1e1f"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: ${{ matrix.role }}/${{ matrix.suite }}
+          viewport-type: desktop
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.suite }}
+  compare:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [baseline, optimized]
+        shard: [2, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Measure the same routes on the same host in both orders
+        env:
+          FIRST: ${{ matrix.first }}
+          SHARD: ${{ matrix.shard }}
+          CANDIDATE: 5ca94aa3869d7eaf993da56bbacaf0e05b7b1e1f
+          BASE: a44b9f17562db18fa9ebeda4a1cbdc3b35b1f1b7
+        run: |
+          set -euo pipefail
+          google-chrome --version
+          uname -m
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
+          git diff --exit-code "$CANDIDATE" HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          git diff --exit-code "$BASE" "$CANDIDATE" -- . ':!src/main.ts'
+          case "$SHARD" in
+            2) PAGES=contributor-dashboard ;;
+            4) PAGES=topics-and-skills-dashboard,story-editor ;;
+            *) exit 1 ;;
+          esac
+          git diff --exit-code "$BASE" HEAD -- .lighthouserc*.js core/tests scripts .github/actions
+          mkdir -p results
+          mapfile -t files < <(git diff --name-only "$BASE" "$CANDIDATE" -- src/main.ts)
+          test "${#files[@]}" -eq 1
+          printf '%s\n' "${files[@]}" > results/changed-files.txt
+          lscpu | grep -E 'Architecture|CPU\(s\)|Model name' > results/host.txt
+          measure_pages() {
+            local arm=$1 ref=$2 status=0
+            git restore --source="$ref" --worktree -- assets/constants.ts core/feconf.py "${files[@]}"
+            git diff --exit-code "$ref" -- "${files[@]}"
+            echo "Building $arm with $(git rev-parse "$ref")"
+            python -m scripts.build --prod_env
+            mkdir -p evidence
+            google-chrome --version > evidence/browser.txt
+            printf '%s\n' "$(git rev-parse "$ref")" > evidence/revision.txt
+            sha256sum build/*.js > evidence/build.txt
+            grep -l __Zone_disable_ build/*.js | tee evidence/zone-bundles.txt
+            test "$(wc -l < evidence/zone-bundles.txt)" -eq 1
+            grep -q "^build/polyfills[.]" evidence/zone-bundles.txt
+            wc -c build/*.js > evidence/asset-bytes.txt
+            sha256sum assets/constants.ts core/feconf.py > evidence/build-settings.txt
+            python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+            local observer=$!
+            python -m scripts.run_lighthouse_tests --shard "$SHARD" --pages "$PAGES" --skip_build --record_screen 2>&1 | tee evidence/lighthouse.log || status=$?
+            kill "$observer" || true
+            wait "$observer" || true
+            if compgen -G '.lighthouseci/lhr-*.json' >/dev/null; then
+              mkdir -p evidence/reports
+              cp .lighthouseci/lhr-*.json evidence/reports/
+            fi
+            test -n "$(find evidence/reports -name '*.json' -print -quit)"
+            echo "$status" > evidence/exit-code.txt
+            test -f .lighthouseci/assertion-results.json
+            mv .lighthouseci evidence/final
+            sha256sum build/*.js > evidence/measured-build.txt
+            cmp evidence/build.txt evidence/measured-build.txt
+            mv evidence "results/$arm"
+          }
+          if [ "$FIRST" = baseline ]; then
+            measure_pages baseline "$BASE"
+            measure_pages optimized "$CANDIDATE"
+          else
+            measure_pages optimized "$CANDIDATE"
+            measure_pages baseline "$BASE"
+          fi
+          cat results/{baseline,optimized}/build-settings.txt
+          cmp results/{baseline,optimized}/build-settings.txt
+          test "$(cat results/optimized/exit-code.txt)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.shard }}-${{ matrix.first }}-first
+          path: results
+          retention-days: 7
