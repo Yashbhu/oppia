@@ -26,7 +26,11 @@ import {
 import {SkillOpportunity} from 'domain/opportunity/skill-opportunity.model';
 import {ExplorationOpportunitySummary} from 'domain/opportunity/exploration-opportunity-summary.model';
 import {LoginRequiredModalContent} from 'pages/contributor-dashboard-page/modal-templates/login-required-modal.component';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
+import {
+  ContributorEditorModalComponent,
+  QuestionEditorInputs,
+} from '../modal-templates/contributor-editor-modal.component';
 
 export interface SkillOpportunitiesDict {
   opportunities: SkillOpportunity[];
@@ -241,6 +245,19 @@ export class ContributionOpportunitiesService {
       languageCode,
       topicId
     );
+  }
+
+  openQuestionEditor(inputs: QuestionEditorInputs): NgbModalRef {
+    // A review closes before editing begins. Open the editor independently
+    // so its controls never depend on the dismissed review's injector.
+    const modal = this.modalService.open(ContributorEditorModalComponent, {
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
+    });
+    const dialog: ContributorEditorModalComponent = modal.componentInstance;
+    dialog.config = {module: 'SuggestQuestionModule', inputs};
+    return modal;
   }
 
   get removeOpportunitiesEventEmitter(): EventEmitter<string[]> {

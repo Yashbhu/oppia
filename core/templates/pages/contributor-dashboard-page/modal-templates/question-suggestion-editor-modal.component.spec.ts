@@ -318,6 +318,18 @@ describe('Question Suggestion Editor Modal Component', () => {
     expect(component.skill).toEqual(skill);
   });
 
+  it('should create the initial state only when starting a new question', () => {
+    component.suggestionId = '';
+    component.skillDifficulty = 0.3;
+
+    component.ngOnInit();
+
+    expect(component.isEditing).toBe(false);
+    expect(component.question.getId()).toBeNull();
+    expect(component.question.getLinkedSkillIds()).toEqual([skill.getId()]);
+    expect(component.questionStateData).toBe(component.question.getStateData());
+  });
+
   it('should evaluate question validity', () => {
     expect(component.isQuestionValid()).toBe(true);
     expect(component.getQuestionValidationErrorMessage()).toBeNull();

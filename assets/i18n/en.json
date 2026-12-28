@@ -874,6 +874,7 @@
   "I18N_JOIN_LEARNER_GROUP_BUTTON": "Join Group",
   "I18N_LANGUAGE_BANNER_BUTTON_TEXT": "Got it!",
   "I18N_LANGUAGE_BANNER_LANG_INFO": "You can change the site language at any time in the navigation bar.",
+  "I18N_LAZY_TAB_LOAD_FAILED": "Could not load this tab. Try again.",
   "I18N_LEARNER_DASHBOARD_ALL": "All",
   "I18N_LEARNER_DASHBOARD_CARD_BUTTON_REDO": "Redo",
   "I18N_LEARNER_DASHBOARD_CARD_BUTTON_RESUME": "Resume",

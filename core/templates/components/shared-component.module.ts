@@ -42,7 +42,6 @@ import {ExplorationEmbedButtonModalComponent} from './button-directives/explorat
 import {CheckpointCelebrationModalComponent} from './checkpoint-celebration-modal/checkpoint-celebration-modal.component';
 import {BackgroundBannerModule} from './common-layout-directives/common-elements/background-banner.module';
 import {AttributionGuideComponent} from './common-layout-directives/common-elements/attribution-guide.component';
-import {LazyLoadingComponent} from './common-layout-directives/common-elements/lazy-loading.component';
 import {KeyboardShortcutHelpModalComponent} from 'components/keyboard-shortcut-help/keyboard-shortcut-help-modal.component';
 import {StateSkillEditorComponent} from 'components/state-editor/state-skill-editor/state-skill-editor.component';
 import {SelectSkillModalComponent} from './skill-selector/select-skill-modal.component';
@@ -133,6 +132,7 @@ import {RuleEditorComponent} from './state-directives/rule-editor/rule-editor.co
 import {HtmlSelectComponent} from './forms/custom-forms-directives/html-select.component';
 import {RuleTypeSelector} from './state-directives/rule-editor/rule-type-selector.directive';
 import {AddAnswerGroupModalComponent} from 'pages/exploration-editor-page/editor-tab/templates/modal-templates/add-answer-group-modal.component';
+import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-description.pipe';
 import {AnswerGroupEditor} from './state-directives/answer-group-editor/answer-group-editor.component';
 import {StateResponsesComponent} from './state-editor/state-responses-editor/state-responses.component';
 import {StateEditorComponent} from './state-editor/state-editor.component';
@@ -154,7 +154,6 @@ import {VisualizationSortedTilesComponent} from '../../../extensions/visualizati
 import {OppiaVisualizationClickHexbinsComponent} from '../../../extensions/visualizations/oppia-visualization-click-hexbins.directive';
 import {OppiaVisualizationFrequencyTableComponent} from '../../../extensions/visualizations/oppia-visualization-frequency-table.directive';
 import {OppiaVisualizationEnumeratedFrequencyTableComponent} from '../../../extensions/visualizations/oppia-visualization-enumerated-frequency-table.directive';
-import {UndoSnackbarComponent} from './custom-snackbar/undo-snackbar.component';
 import {TranslationModalComponent} from 'pages/contributor-dashboard-page/modal-templates/translation-modal.component';
 import {OppiaCkEditorCopyToolBarModule} from 'components/ck-editor-helpers/ck-editor-copy-toolbar/ck-editor-copy-toolbar.module';
 import {FullExpandAccordionComponent} from 'pages/about-page/accordion/full-expand-accordion.component';
@@ -249,6 +248,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NgbModule,
   ],
 
+  providers: [ParameterizeRuleDescriptionPipe],
   declarations: [
     AudioBarComponent,
     AudioFileUploaderComponent,
@@ -306,7 +306,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ImageUploaderModalComponent,
     KeyboardShortcutHelpModalComponent,
     LearnerAnswerInfoCard,
-    LazyLoadingComponent,
     MultiSelectionFieldComponent,
     OnScreenKeyboardComponent,
     OutcomeDestinationEditorComponent,
@@ -378,6 +377,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,
@@ -396,7 +396,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     OppiaVisualizationFrequencyTableComponent,
     ComponentOverviewComponent,
     VisualizationSortedTilesComponent,
-    UndoSnackbarComponent,
     TranslationModalComponent,
     FullExpandAccordionComponent,
     UrlFragmentEditorComponent,
@@ -493,7 +492,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NewInputResponsePairComponent,
     ImageUploaderComponent,
     ImageUploaderModalComponent,
-    LazyLoadingComponent,
     ProfileLinkImageComponent,
     ProfileLinkTextComponent,
     PreviewThumbnailComponent,
@@ -560,6 +558,7 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     RuleTypeSelector,
     AddAnswerGroupModalComponent,
     AnswerGroupEditor,
+    ParameterizeRuleDescriptionPipe,
     StateResponsesComponent,
     StateEditorComponent,
     QuestionEditorComponent,
@@ -579,7 +578,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ComponentOverviewComponent,
     TranslateModule,
     VisualizationSortedTilesComponent,
-    UndoSnackbarComponent,
     TranslationModalComponent,
     FullExpandAccordionComponent,
     UrlFragmentEditorComponent,

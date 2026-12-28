@@ -19,11 +19,12 @@
 import 'zone.js';
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {LazyLoadingComponent} from './lazy-loading.component';
 import {LoadingDotsComponent} from './loading-dots.component';
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [LoadingDotsComponent],
-  exports: [LoadingDotsComponent],
+  declarations: [LazyLoadingComponent, LoadingDotsComponent],
+  exports: [LazyLoadingComponent, LoadingDotsComponent],
 })
 export class CommonElementsModule {}

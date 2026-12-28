@@ -1,0 +1,5 @@
+<oppia-loading-message *ngIf="loading" message="I18N_LIBRARY_LOADING"></oppia-loading-message>
+<button *ngIf="loadFailed" type="button" class="btn btn-secondary" (click)="openTab()">
+  {{ 'I18N_LAZY_TAB_LOAD_FAILED' | translate }}
+</button>
+<ng-template #container></ng-template>
