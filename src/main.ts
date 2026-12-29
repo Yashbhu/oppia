@@ -23,6 +23,14 @@ import {AppModule} from 'pages/oppia-root/app.module';
 
 enableProdMode();
 
-platformBrowserDynamic()
-  .bootstrapModule(AppModule)
-  .catch(err => console.error(err));
+const bootstrap = async (): Promise<void> => {
+  // Let the browser handle pending input between evaluating the application
+  // modules and creating the Angular root view.
+  const {scheduler} = globalThis as typeof globalThis & {
+    scheduler?: {yield?: () => Promise<void>};
+  };
+  await scheduler?.yield?.();
+  await platformBrowserDynamic().bootstrapModule(AppModule);
+};
+
+bootstrap().catch(err => console.error(err));
