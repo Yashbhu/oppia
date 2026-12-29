@@ -29,7 +29,8 @@ runs:
 
           # Install the Debian dependencies shipped with this exact Chrome build.
           chrome_dir="$install_dir/chrome-linux64"
-          sudo apt-get satisfy -y --no-install-recommends "$(paste -sd, "$chrome_dir/deb.deps")"
+          chrome_deps=$(sudo paste -sd, "$chrome_dir/deb.deps")
+          sudo apt-get satisfy -y --no-install-recommends "$chrome_deps"
 
           cat > "$RUNNER_TEMP/oppia-chrome" <<EOF
           #!/usr/bin/env bash
