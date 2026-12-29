@@ -100,7 +100,15 @@ const routes: Route[] = [
     loadChildren: () =>
       import(
         'pages/contributor-dashboard-page/contributor-dashboard-page.module'
-      ).then(m => m.ContributorDashboardPageModule),
+      ).then(async m => {
+        // Loading the dashboard code and creating its views can monopolize
+        // the main thread. Let the browser process input between the two.
+        const {scheduler} = globalThis as typeof globalThis & {
+          scheduler?: {yield?: () => Promise<void>};
+        };
+        await scheduler?.yield?.();
+        return m.ContributorDashboardPageModule;
+      }),
   },
   {
     path: AppConstants.PAGES_REGISTERED_WITH_FRONTEND.MODERATOR.ROUTE,
