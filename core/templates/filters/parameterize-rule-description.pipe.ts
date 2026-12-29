@@ -20,7 +20,6 @@ import {Pipe, PipeTransform} from '@angular/core';
 import {Fraction} from 'domain/objects/fraction.model';
 import {Ratio} from 'domain/objects/ratio.model';
 import {FormatRtePreviewPipe} from 'filters/format-rte-preview.pipe';
-import {NumberWithUnits} from 'domain/objects/number-with-units.model';
 import {Rule} from 'domain/exploration/rule.model';
 import {
   FractionAnswer,
@@ -188,6 +187,13 @@ export class ParameterizeRuleDescriptionPipe implements PipeTransform {
           inputs[varName] as FractionAnswer
         ).toString();
       } else if (varType === 'NumberWithUnits') {
+        // Most pages load the shared pipes without formatting unit answers.
+        // Evaluate the unit library only when this synchronous pipe needs it.
+        type UnitModel =
+          typeof import('domain/objects/number-with-units.model');
+        const {
+          NumberWithUnits,
+        }: UnitModel = require('domain/objects/number-with-units.model');
         replacementText = NumberWithUnits.fromDict(
           inputs[varName] as NumberWithUnitsAnswer
         ).toString();
