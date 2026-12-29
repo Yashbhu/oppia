@@ -19,6 +19,14 @@
  * Does not modify third_party files or change app CSS/UI behavior.
  */
 module.exports = config => {
+  // Run Zone.js with the other polyfills before Angular starts. Declaring
+  // the dependency keeps webpack from bundling the polyfills again in main.
+  const {entry} = config;
+  if (entry && Array.isArray(entry.main) && Array.isArray(entry.polyfills)) {
+    entry.polyfills.push('zone.js');
+    entry.main = {import: entry.main, dependOn: 'polyfills'};
+  }
+
   if (config.optimization && Array.isArray(config.optimization.minimizer)) {
     config.optimization.minimizer.forEach(plugin => {
       if (
