@@ -18,7 +18,7 @@
 import 'zone.js';
 
 import {CommonModule} from '@angular/common';
-import {NgModule} from '@angular/core';
+import {NgModule, Type} from '@angular/core';
 import {LeafletModule} from '@asymmetrik/ngx-leaflet';
 import {NgxTrimDirectiveModule} from 'ngx-trim-directive';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
@@ -75,6 +75,52 @@ import {ParameterNameEditorComponent} from './templates/parameter-name-editor.co
 
 import {TranslateModule} from '@ngx-translate/core';
 import {RichTextComponentsModule} from 'rich_text_components/rich-text-components.module';
+
+export const OBJECT_EDITORS: Record<string, Type<object>> = {
+  'algebraic-expression': AlgebraicExpressionEditorComponent,
+  boolean: BooleanEditorComponent,
+  'code-string': CodeStringEditorComponent,
+  'coord-two-dim': CoordTwoDimEditorComponent,
+  'allowed-variables': AllowedVariablesEditorComponent,
+  'drag-and-drop-positive-int': DragAndDropPositiveIntEditorComponent,
+  filepath: FilepathEditorComponent,
+  fraction: FractionEditorComponent,
+  graph: GraphEditorComponent,
+  html: HtmlEditorComponent,
+  'image-with-regions': ImageWithRegionsEditorComponent,
+  int: IntEditorComponent,
+  'list-of-sets-of-translatable-html-content-ids':
+    ListOfSetsOfTranslatableHtmlContentIdsEditorComponent,
+  'list-of-tabs': ListOfTabsEditorComponent,
+  'list-of-unicode-string': ListOfUnicodeStringEditorComponent,
+  'math-equation': MathEquationEditorComponent,
+  'math-expression-content': MathExpressionContentEditorComponent,
+  'set-of-unicode-string': SetOfUnicodeStringEditorComponent,
+  'music-phrase': MusicPhraseEditorComponent,
+  'number-with-units': NumberWithUnitsEditorComponent,
+  'nonnegative-int': NonnegativeIntEditorComponent,
+  'normalized-string': NormalizedStringEditorComponent,
+  'numeric-expression': NumericExpressionEditorComponent,
+  'parameter-name': ParameterNameEditorComponent,
+  'position-of-terms': PositionOfTermsEditorComponent,
+  'positive-int': PositiveIntEditorComponent,
+  'ratio-expression': RatioExpressionEditorComponent,
+  real: RealEditorComponent,
+  'sanitized-url': SanitizedUrlEditorComponent,
+  'set-of-algebraic-identifier': SetOfAlgebraicIdentifierEditorComponent,
+  'set-of-translatable-html-content-ids':
+    SetOfTranslatableHtmlContentIdsEditorComponent,
+  'skill-selector': SkillSelectorEditorComponent,
+  'subtitled-html': SubtitledHtmlEditorComponent,
+  'subtitled-unicode': SubtitledUnicodeEditorComponent,
+  svg: SvgEditorComponent,
+  'translatable-html-content-id': TranslatableHtmlContentIdEditorComponent,
+  'translatable-set-of-normalized-string':
+    TranslatableSetOfNormalizedStringEditorComponent,
+  'translatable-set-of-unicode-string':
+    TranslatableSetOfUnicodeStringEditorComponent,
+  'unicode-string': UnicodeStringEditorComponent,
+};
 
 @NgModule({
   imports: [
