@@ -1,50 +1,59 @@
-name: Compare Canvas versions on a cold installation
+name: Verify the browser-only Fabric install
 on:
   push:
     branches:
       - diagnose-28930-yarn-install
+
 permissions:
   contents: read
 
 jobs:
-  install:
+  install-and-test:
     if: github.repository == 'Yashbhu/oppia'
     runs-on: ubuntu-22.04
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        canvas: ['2.10.2', '2.11.2']
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the two-file candidate
+        uses: actions/checkout@v4
         with:
+          ref: 2d938e8cd03074b45f64f0a9f56025d3a47ad9c0
           persist-credentials: false
-      - name: Use the experimental lockfile in the second job
-        if: matrix.canvas == '2.11.2'
-        run: git apply .github/actions/merge-develop-and-set-up-dependencies/canvas-2.11.2.patch
-      - name: Verify the lockfile
-        run: sha256sum yarn.lock
-      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
-      - name: Check both Node runtimes against the same installed tree
+      - name: Show exact inputs
         run: |
-          for version in 20.11.1 16.13.0; do
-            # A failed import is recorded separately from the installer exit.
-            for module in canvas fabric jsdom; do
-              "../oppia_tools/node-$version/bin/node" - "$module" <<'JS'
-          const name = process.argv[2];
-          const result = {node: process.version, abi: process.versions.modules, name};
-          try {
-            const mod = require(name);
-            result.loaded = true;
-            if (name === 'canvas') {
-              result.pngBytes = mod.createCanvas(8, 8).toBuffer('image/png').length;
-            }
-          } catch (error) {
-            result.loaded = false;
-            result.code = error.code;
-            result.abis = error.message.match(/NODE_MODULE_VERSION [0-9]+/g);
-          }
-          console.log(JSON.stringify(result));
+          git rev-parse HEAD
+          sha256sum package.json yarn.lock
+      - name: Run the unmodified Oppia dependency action
+        id: setup
+        uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Verify the browser bundle, imports and dependency tree
+        run: |
+          echo '3237b7673dad273e8f6e20fa4bd5e358b4e0b8892247a9c2b542d983d590b539  node_modules/fabric/dist/fabric.js' | sha256sum -c -
+          if grep -q '^canvas@' yarn.lock || find node_modules -path '*/canvas/package.json' -print -quit | grep -q .; then
+            echo 'Unexpected native Canvas dependency'
+            exit 1
+          fi
+          for v in 20.11.1 16.13.0; do
+            "../oppia_tools/node-$v/bin/node" - <<'JS'
+          const assert = require('node:assert/strict');
+          assert.equal(require('fabric/package.json').version, '4.6.0-browser');
+          assert.equal(require('fabric').fabric.version, '4.6.0');
+          const {JSDOM} = require('jsdom');
+          const doc = new JSDOM('<p>ok</p>');
+          assert.equal(doc.window.document.querySelector('p').textContent, 'ok');
+          doc.window.close();
+          console.log(process.version, 'Fabric and jsdom passed');
           JS
-            done
           done
+          ../oppia_tools/node-20.11.1/bin/node -e "require('re2'); require('puppeteer'); console.log('re2 and Puppeteer loaded')"
+      - name: Run the SVG editor tests in Chrome
+        run: |
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          python -m scripts.run_frontend_tests --specs_to_run=extensions/objects/templates/svg-editor.component.spec.ts
+      - name: Verify Yarn accepts the lockfile offline without rewriting it
+        if: always() && steps.setup.outcome == 'success'
+        run: |
+          export PATH="$PWD/../oppia_tools/node-20.11.1/bin:$PWD/../oppia_tools/yarn-1.22.15/bin:$PATH"
+          yarn --version
+          yarn install --offline --frozen-lockfile --non-interactive
+          git diff --exit-code -- package.json yarn.lock
