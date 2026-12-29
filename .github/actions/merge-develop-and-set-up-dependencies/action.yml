@@ -115,7 +115,39 @@ runs:
         retry_on: error
         shell: bash
         timeout_minutes: 30
-        command: python -m scripts.install_third_party_libs
+        command: |
+          # Capture #28930 before the timeout kills the entire process tree.
+          trace=$(mktemp "$RUNNER_TEMP/oppia-install.XXXXXXXX") || exit 1
+          export OPPIA_INSTALL_TRACE="$trace"
+          hook="$GITHUB_WORKSPACE/.github/actions/merge-develop-and-set-up-dependencies/trace-install.cjs"
+          export NODE_OPTIONS="${NODE_OPTIONS:-} --require=\"$hook\""
+          python -m scripts.install_third_party_libs &
+          installer=$!
+          tail -n +1 -f --pid="$installer" "$trace" &
+          reader=$!
+          # Include non-Node children such as compilers. Never print arguments.
+          while true; do
+            sleep 240 &
+            timer=$!
+            status=0
+            wait -n -p finished "$installer" "$timer" || status=$?
+            if [[ "$finished" == "$installer" ]]; then
+              kill "$timer" 2>/dev/null || true
+              wait "$reader" || true
+              exit "$status"
+            fi
+            echo 'Active package processes (PID, PPID, elapsed, CPU time, state, executable)'
+            for link in /proc/[0-9]*/cwd; do
+              dir=$(readlink "$link") || continue
+              [[ "$dir" == "$PWD/node_modules/"* ]] || continue
+              package=${dir##*/node_modules/}
+              if [[ "$package" =~ ^(@[a-zA-Z0-9_.-]+/)?[a-zA-Z0-9_.-]+(/|$) ]]; then
+                pid=${link%/cwd}
+                info=$(ps -o pid=,ppid=,etime=,time=,state=,comm= -p "${pid##*/}") || continue
+                printf '%s %s\n' "${BASH_REMATCH[0]%/}" "$info"
+              fi
+            done
+          done
 
     - name: Print requirements files (after)
       run: |
