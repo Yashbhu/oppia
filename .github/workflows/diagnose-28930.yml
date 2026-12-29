@@ -1,4 +1,4 @@
-name: Verify the browser-only Fabric install
+name: Validate native dependencies without extra header downloads
 on:
   push:
     branches:
@@ -13,18 +13,43 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 55
     steps:
-      - name: Check out the two-file candidate
+      - name: Check out the combined candidate
         uses: actions/checkout@v4
         with:
-          ref: 2d938e8cd03074b45f64f0a9f56025d3a47ad9c0
+          ref: 796b66aa114767eed848e6122e3c0e0badc8ce82
           persist-credentials: false
       - name: Show exact inputs
         run: |
           git rev-parse HEAD
           sha256sum package.json yarn.lock
-      - name: Run the unmodified Oppia dependency action
+      - name: Isolate the dependency cache and monitor the two download routes
+        run: |
+          # A unique key guarantees the experiment cannot reuse a previous install.
+          sed -i "s/        key: /        key: verify-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-/" .github/actions/merge-develop-and-set-up-dependencies/action.yml
+          mkdir -p "$RUNNER_TEMP/empty"
+          python -u -m http.server 18653 --bind 127.0.0.1 --directory "$RUNNER_TEMP/empty" >"$RUNNER_TEMP/requests.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/http.pid"
+          for i in {1..20}; do
+            if curl -fsS -o /dev/null http://127.0.0.1:18653/; then break; fi
+            sleep 0.25
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:18653/
+      - name: Run the cold Oppia dependency install
         id: setup
+        env:
+          npm_config_canvas_binary_host_mirror: http://127.0.0.1:18653/canvas/
+          npm_config_disturl: http://127.0.0.1:18653/headers/
         uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Assert no Canvas or Node header requests reached the monitor
+        if: always()
+        run: |
+          kill "$(cat "$RUNNER_TEMP/http.pid")"
+          cat "$RUNNER_TEMP/requests.log"
+          grep -q 'GET / HTTP' "$RUNNER_TEMP/requests.log"
+          if grep -Eq '/(headers|canvas)/' "$RUNNER_TEMP/requests.log"; then
+            exit 1
+          fi
+          git restore .github/actions/merge-develop-and-set-up-dependencies/action.yml
       - name: Verify the browser bundle, imports and dependency tree
         run: |
           echo '3237b7673dad273e8f6e20fa4bd5e358b4e0b8892247a9c2b542d983d590b539  node_modules/fabric/dist/fabric.js' | sha256sum -c -
@@ -45,7 +70,10 @@ jobs:
           JS
           done
           ../oppia_tools/node-20.11.1/bin/node -e "require('re2'); require('puppeteer'); console.log('re2 and Puppeteer loaded')"
+      - name: Run the dependency installer unit tests
+        run: python -m scripts.run_backend_tests --skip_install --test_targets=scripts.install_third_party_libs_test
       - name: Run the SVG editor tests in Chrome
+        if: always() && steps.setup.outcome == 'success'
         run: |
           echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
           sudo sysctl -p
