@@ -24,7 +24,6 @@ import {CustomFormsComponentsModule} from './forms/custom-forms-directives/custo
 import {DynamicContentModule} from './interaction-display/dynamic-content.module';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MaterialModule} from 'modules/material.module';
-import {ObjectComponentsModule} from '../../../extensions/objects/object-components.module';
 import {SharedFormsModule} from './forms/shared-forms.module';
 import {RecommendationsModule} from './recommendations/recommendations.module';
 import {CommonElementsModule} from './common-layout-directives/common-elements/common-elements.module';
@@ -189,7 +188,6 @@ import {DynamicComponentModule} from '../../../extensions/value_generators/templ
 import {ThanksForDonatingModalComponent} from 'pages/donate-page/thanks-for-donating-modal.component';
 import {DonationBoxComponent} from 'pages/donate-page/donation-box/donation-box.component';
 import {DonationBoxModalComponent} from 'pages/donate-page/donation-box/donation-box-modal.component';
-import {RteHelperModalComponent} from '../services/rte-helper-modal.component';
 import {DirectivesModule} from 'directives/directives.module';
 import {UrlFragmentEditorComponent} from './url-fragment-editor/url-fragment-editor.component';
 import {PreviewSummaryTileModalComponent} from 'pages/exploration-editor-page/settings-tab/templates/preview-summary-tile-modal.component';
@@ -237,7 +235,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     DynamicContentModule,
     FormsModule,
     ReactiveFormsModule,
-    ObjectComponentsModule,
     OppiaCkEditor4Module,
     OppiaCkEditorCopyToolBarModule,
     RichTextComponentsModule,
@@ -399,7 +396,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     OppiaVisualizationFrequencyTableComponent,
     ComponentOverviewComponent,
     VisualizationSortedTilesComponent,
-    RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
     FullExpandAccordionComponent,
@@ -439,7 +435,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     NgBootstrapModule,
     CheckpointCelebrationFooterComponent,
     RichTextComponentsModule,
-    ObjectComponentsModule,
     OppiaCkEditor4Module,
     OppiaCkEditorCopyToolBarModule,
     SharedFormsModule,
@@ -584,7 +579,6 @@ import {LessonExitModalComponent} from 'pages/exploration-player-page/new-lesson
     ComponentOverviewComponent,
     TranslateModule,
     VisualizationSortedTilesComponent,
-    RteHelperModalComponent,
     UndoSnackbarComponent,
     TranslationModalComponent,
     FullExpandAccordionComponent,

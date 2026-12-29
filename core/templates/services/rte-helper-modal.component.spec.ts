@@ -81,7 +81,6 @@ describe('RteHelperModalComponent', () => {
           },
         }),
       ],
-      declarations: [RteHelperModalComponent],
       providers: [
         AlertsService,
         PageContextService,
@@ -1242,7 +1241,6 @@ describe('RteHelperModalComponent in bottom sheet mode', () => {
           },
         }),
       ],
-      declarations: [RteHelperModalComponent],
       providers: [
         AlertsService,
         PageContextService,
