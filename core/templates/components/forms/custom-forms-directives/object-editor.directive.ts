@@ -127,6 +127,7 @@ export class ObjectEditorComponent
 
   @Output() valueChange = new EventEmitter();
   componentRef?: ComponentRef<ObjectEditor>;
+  loadState: 'loading' | 'ready' | 'failed' = 'loading';
   componentSubscriptions = new Subscription();
   onChange: (_: SchemaDefaultValue) => void = () => {};
   onTouch!: () => void;
@@ -202,6 +203,7 @@ export class ObjectEditorComponent
       return;
     }
     if (!editors) {
+      this.loadState = 'failed';
       this.componentErrors.editorLoadFailed = false;
       this.onValidatorChange();
       this.loggerService.error('Could not load the object editor.');
@@ -280,7 +282,9 @@ export class ObjectEditorComponent
       }
       this.componentRef = componentRef;
       this.componentRef.changeDetectorRef.detectChanges();
+      this.loadState = 'ready';
     } else {
+      this.loadState = 'failed';
       this.loggerService.error('Editor: ' + editorName + ' not supported');
     }
   }

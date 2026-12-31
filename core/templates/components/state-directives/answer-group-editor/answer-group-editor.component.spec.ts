@@ -17,6 +17,17 @@
  */
 
 import {HttpClientTestingModule} from '@angular/common/http/testing';
+import {By} from '@angular/platform-browser';
+import {NoopAnimationsModule} from '@angular/platform-browser/animations';
+import {TranslateModule} from '@ngx-translate/core';
+import {ObjectEditorComponent} from 'components/forms/custom-forms-directives/object-editor.directive';
+import {SharedFormsModule} from 'components/forms/shared-forms.module';
+import {RuleEditorComponent} from '../rule-editor/rule-editor.component';
+import {RuleTypeSelector} from '../rule-editor/rule-type-selector.directive';
+import {ReplaceInputsWithEllipsesPipe} from 'filters/string-utility-filters/replace-inputs-with-ellipses.pipe';
+import {TruncatePipe} from 'filters/string-utility-filters/truncate.pipe';
+import {ConvertToPlainTextPipe} from 'filters/string-utility-filters/convert-to-plain-text.pipe';
+import {LoggerService} from 'services/contextual/logger.service';
 import {EventEmitter, NO_ERRORS_SCHEMA} from '@angular/core';
 import {
   ComponentFixture,
@@ -77,9 +88,22 @@ describe('Answer Group Editor Component', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      declarations: [AnswerGroupEditor, ParameterizeRuleDescriptionPipe],
+      imports: [
+        HttpClientTestingModule,
+        NoopAnimationsModule,
+        SharedFormsModule,
+        TranslateModule.forRoot(),
+      ],
+      declarations: [
+        AnswerGroupEditor,
+        ParameterizeRuleDescriptionPipe,
+        RuleEditorComponent,
+        RuleTypeSelector,
+        ConvertToPlainTextPipe,
+        TruncatePipe,
+      ],
       providers: [
+        ReplaceInputsWithEllipsesPipe,
         ExternalSaveService,
         StateEditorService,
         StateInteractionIdService,
@@ -371,6 +395,95 @@ describe('Answer Group Editor Component', () => {
       ]);
     }
   );
+
+  describe('adding an answer while its editor loads', () => {
+    beforeEach(() => {
+      stateInteractionIdService.savedMemento = 'RatioExpressionInput';
+      spyOn(responsesService, 'getAnswerChoices').and.returnValue(null);
+      spyOn(component.onSaveAnswerGroupRules, 'emit');
+      component.rules = [
+        new Rule('Equals', {x: [3, 2]}, {x: 'RatioExpression'}),
+      ];
+      component.isEditable = true;
+      component.outcome = Outcome.createNew('dest', 'feedback_1', '', []);
+    });
+
+    const addRatioAnswer = (): HTMLButtonElement => {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.e2e-test-add-answer').click();
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('.e2e-test-save-answer');
+    };
+
+    it('should wait for initialization before saving the default ratio', async () => {
+      const load = spyOn(
+        ObjectEditorComponent.prototype,
+        'loadEditors'
+      ).and.callThrough();
+      const save = addRatioAnswer();
+      expect(component.rules[1].inputs.x).toEqual([1, 1]);
+      expect(save.disabled).toBeTrue();
+      save.click();
+      expect(component.onSaveAnswerGroupRules.emit).not.toHaveBeenCalled();
+
+      await load.calls.mostRecent().returnValue;
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(
+        fixture.debugElement
+          .query(By.directive(ObjectEditorComponent))
+          .injector.get(ObjectEditorComponent).loadState
+      ).toBe('ready');
+      expect(save.disabled).toBeFalse();
+      save.click();
+      fixture.detectChanges();
+      expect(component.onSaveAnswerGroupRules.emit).toHaveBeenCalledTimes(1);
+      expect(component.rules[1].inputs.x).toEqual([1, 1]);
+    });
+
+    it('should prevent saving a failed editor and allow cancelling', async () => {
+      spyOn(TestBed.inject(LoggerService), 'error');
+      spyOn(ObjectEditorComponent.prototype, 'loadEditors').and.rejectWith(
+        new Error('Download failed')
+      );
+      const save = addRatioAnswer();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(save.disabled).toBeTrue();
+      expect(fixture.nativeElement.textContent).toContain(
+        'Could not load the answer editor'
+      );
+      const editor = fixture.debugElement
+        .query(By.directive(RuleEditorComponent))
+        .injector.get(RuleEditorComponent);
+      editor.saveThisRule();
+      expect(component.onSaveAnswerGroupRules.emit).not.toHaveBeenCalled();
+      fixture.nativeElement.querySelector('.cancel-button').click();
+      fixture.detectChanges();
+      expect(component.rules.length).toBe(1);
+      expect(component.rules[0].inputs.x).toEqual([3, 2]);
+    });
+
+    it('should not commit an uninitialized rule through another action', () => {
+      spyOn(stateEditorService, 'checkCurrentRuleInputIsValid').and.returnValue(
+        true
+      );
+      addRatioAnswer();
+
+      component.openRuleEditor(0);
+      component.addNewRule();
+      component.deleteRule(0);
+      externalSaveService.onExternalSave.emit();
+      expect(component.onSaveAnswerGroupRules.emit).not.toHaveBeenCalled();
+      expect(component.activeRuleIndex).toBe(1);
+      expect(component.rules.length).toBe(2);
+
+      stateInteractionIdService.onInteractionIdChanged.emit('TextInput');
+      expect(component.rules.length).toBe(1);
+      expect(component.rules[0].inputs.x).toEqual([3, 2]);
+    });
+  });
 
   it('should not add rule for interaction specs without description', () => {
     stateInteractionIdService.savedMemento = 'MultipleChoiceInput';

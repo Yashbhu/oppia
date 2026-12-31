@@ -26,6 +26,8 @@ import {
   Output,
   AfterViewChecked,
   NgZone,
+  QueryList,
+  ViewChildren,
 } from '@angular/core';
 import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
@@ -34,6 +36,7 @@ import {
   EventBusService,
   Newable,
 } from 'app-events/event-bus.service';
+import {ObjectEditorComponent} from 'components/forms/custom-forms-directives/object-editor.directive';
 import {StateInteractionIdService} from 'components/state-editor/state-editor-properties-services/state-interaction-id.service';
 import {ResponsesService} from 'pages/exploration-editor-page/editor-tab/services/responses.service';
 import {PopulateRuleContentIdsService} from 'pages/exploration-editor-page/services/populate-rule-content-ids.service';
@@ -79,6 +82,8 @@ export class RuleEditorComponent
   @Output() onSaveRule = new EventEmitter<void>();
   @Input() rule!: Rule;
   @Input() modalId!: symbol;
+  @ViewChildren(ObjectEditorComponent)
+  private objectEditors?: QueryList<ObjectEditorComponent>;
 
   ruleDescriptionFragments!: RuleDescriptionFragment[];
   currentInteractionId!: InteractionSpecsKey;
@@ -341,7 +346,22 @@ export class RuleEditorComponent
     this.onCancelRuleEdit.emit();
   }
 
+  // Rule inputs bind directly to values, so form validators alone cannot
+  // prevent saving before every editor has supplied its initial value.
+  get editorsReady(): boolean {
+    return !this.objectEditors?.some(editor => editor.loadState !== 'ready');
+  }
+
+  get editorLoadFailed(): boolean {
+    return (
+      this.objectEditors?.some(editor => editor.loadState === 'failed') ?? false
+    );
+  }
+
   saveThisRule(): void {
+    if (!this.editorsReady) {
+      return;
+    }
     this.populateRuleContentIdsService.populateNullRuleContentIds(this.rule);
     this.onSaveRule.emit();
     this.changeDetectorRef.detectChanges();

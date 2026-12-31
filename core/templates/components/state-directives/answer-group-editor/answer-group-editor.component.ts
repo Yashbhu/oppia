@@ -23,6 +23,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  ViewChild,
 } from '@angular/core';
 import {
   AnswerChoice,
@@ -45,6 +46,8 @@ import {PlatformFeatureService} from 'services/platform-feature.service';
 import {InteractionSpecsKey} from 'pages/interaction-specs.constants';
 import {SchemaDefaultValue} from 'services/schema-default-value.service';
 import {SubtitledHtmlBackendDict} from 'domain/exploration/subtitled-html.model';
+import {RuleEditorComponent} from '../rule-editor/rule-editor.component';
+import DEFAULT_OBJECT_VALUES from '../../../../../extensions/objects/object_defaults.json';
 
 interface MisconceptionOutcome {
   feedback: SubtitledHtmlBackendDict;
@@ -62,6 +65,7 @@ interface TaggedMisconception {
   styleUrls: ['./answer-group-editor.component.css'],
 })
 export class AnswerGroupEditor implements OnInit, OnDestroy {
+  @ViewChild(RuleEditorComponent) private ruleEditor?: RuleEditorComponent;
   @Input() displayFeedback!: boolean;
   @Input() taggedSkillMisconceptionId!: string;
   @Input() isEditable!: boolean;
@@ -195,6 +199,8 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
         return 0;
       case 'PositiveInt':
         return 1;
+      case 'RatioExpression':
+        return [...DEFAULT_OBJECT_VALUES.RatioExpression];
       case 'CodeString':
       case 'UnicodeString':
       case 'NormalizedString':
@@ -278,7 +284,16 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
     }
   }
 
+  // Switching rules or saving the group can also commit the current answer.
+  private get canChangeRules(): boolean {
+    return this.ruleEditor?.editorsReady ?? true;
+  }
+
   addNewRule(): void {
+    if (!this.canChangeRules) {
+      return;
+    }
+
     // Build an initial blank set of inputs for the initial rule.
     let interactionId = this.getCurrentInteractionId();
     if (interactionId === null) {
@@ -336,6 +351,10 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
   }
 
   deleteRule(index: number): void {
+    if (!this.canChangeRules) {
+      return;
+    }
+
     this.rules.splice(index, 1);
     this.saveRules();
 
@@ -390,7 +409,7 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
   }
 
   openRuleEditor(index: number): void {
-    if (!this.isEditable) {
+    if (!this.isEditable || !this.canChangeRules) {
       // The rule editor may not be opened in a read-only editor view.
       return;
     }
@@ -468,7 +487,7 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
     // ad hoc.
     this.directiveSubscriptions.add(
       this.externalSaveService.onExternalSave.subscribe(() => {
-        if (this.isRuleEditorOpen()) {
+        if (this.isRuleEditorOpen() && this.canChangeRules) {
           if (this.stateEditorService.checkCurrentRuleInputIsValid()) {
             this.saveRules();
           } else {
@@ -496,7 +515,11 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
     this.directiveSubscriptions.add(
       this.stateInteractionIdService.onInteractionIdChanged.subscribe(() => {
         if (this.isRuleEditorOpen()) {
-          this.saveRules();
+          if (this.canChangeRules) {
+            this.saveRules();
+          } else {
+            this.cancelActiveRuleEdit();
+          }
         }
         this.answerChoices = this.getAnswerChoices();
       })
