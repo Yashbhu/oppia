@@ -24,11 +24,12 @@ import {
   Component,
   EventEmitter,
   Input,
+  NgZone,
   OnInit,
   Output,
   SimpleChanges,
 } from '@angular/core';
-import {Subject, Subscription} from 'rxjs';
+import {ReplaySubject, Subscription} from 'rxjs';
 import {debounceTime} from 'rxjs/operators';
 
 import {AlertsService} from 'services/alerts.service';
@@ -62,7 +63,8 @@ export class MathExpressionContentEditorComponent implements OnInit {
   @Input() alwaysEditable: boolean = false;
   @Input() value!: MathExpression;
   @Output() valueChanged = new EventEmitter();
-  debouncedUpdate$: Subject<string> = new Subject();
+  // The textarea accepts input before MathJax finishes loading.
+  debouncedUpdate$ = new ReplaySubject<string>(1);
   numberOfElementsInQueue!: number;
   svgString!: string;
   placeholderText = '\\frac{x}{y}';
@@ -74,13 +76,22 @@ export class MathExpressionContentEditorComponent implements OnInit {
     private externalRteSaveService: ExternalRteSaveService,
     private imageUploadHelperService: ImageUploadHelperService,
     private svgSanitizerService: SvgSanitizerService,
+    private ngZone: NgZone,
     private insertScriptService: InsertScriptService
   ) {}
 
   ngOnInit(): void {
+    // The first script request can notify us both on load and on resolve.
+    let initialized = false;
     this.insertScriptService.loadScript(KNOWN_SCRIPTS.MATHJAX, () => {
       MathJax.Hub.Queue(() => {
-        this.init();
+        if (initialized || this.directiveSubscriptions.closed) {
+          return;
+        }
+        initialized = true;
+        // MathJax can finish outside Angular. Replaying the edit must also
+        // refresh the preview and the modal's save button.
+        this.ngZone.run(() => this.init());
       });
     });
   }
