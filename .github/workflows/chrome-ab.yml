@@ -1,0 +1,66 @@
+name: Math input during script loading on Chrome 159
+on:
+  push:
+    branches: [experiment/chrome-math-check-24128]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "b192067eafe301ef0f18afb9fdec0822c29458e9"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Run the full frontend suite with coverage
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          python -m scripts.run_frontend_tests --check_coverage
+      - name: Check TypeScript
+        run: python -m scripts.run_typescript_checks
+      - name: Run strict TypeScript checks
+        run: python -m scripts.run_typescript_checks --strict_checks
+  dashboard-acceptance:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: translation-submitter
+            suite: translate-exploration-in-target-language
+          - role: exploration-creator
+            suite: preview-math-interactions
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "b192067eafe301ef0f18afb9fdec0822c29458e9"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: ${{ matrix.role }}/${{ matrix.suite }}
+          viewport-type: desktop
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.suite }}
