@@ -8,19 +8,39 @@ runs:
       name: Install Chrome (retries on error)
       uses: nick-fields/retry@v3
       env:
-        # This must be one of the versions available from
-        # github.com/webnicer/chrome-downloads.
-        CHROME_VERSION: "102.0.5005.61-1"
+        # This must be one of the versions with a linux64 Chrome download listed at
+        # https://github.com/GoogleChromeLabs/chrome-for-testing#json-api-endpoints
+        CHROME_VERSION: "159.0.8154.112"
       with:
         max_attempts: 3
         retry_on: error
         shell: bash
         timeout_minutes: 10
         command: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install libappindicator3-1
-          curl -L -o google-chrome.deb https://github.com/webnicer/chrome-downloads/raw/master/x64.deb/google-chrome-stable_${{ env.CHROME_VERSION }}_amd64.deb
-          sudo sed -i 's|HERE/chrome\"|HERE/chrome\" --disable-setuid-sandbox|g' /opt/google/chrome/google-chrome
-          sudo dpkg -i google-chrome.deb
-          chrome_version=$(google-chrome --version 2>&1 | tr -cd '[:digit:].')
-          [[ "${{ env.CHROME_VERSION }}" == "$chrome_version"* ]] || { echo "Error: Desired version does not start with Chrome version."; exit 1;}
+          sudo apt-get install -y --no-install-recommends ca-certificates curl unzip
+
+          chrome_url="https://storage.googleapis.com/chrome-for-testing-public/${{ env.CHROME_VERSION }}/linux64/chrome-linux64.zip"
+          install_dir="/opt/google/chrome-for-testing/${{ env.CHROME_VERSION }}"
+          curl --fail --location --retry 3 "$chrome_url" -o "$RUNNER_TEMP/chrome-linux64.zip"
+          sudo mkdir -p "$install_dir"
+          sudo unzip -oq "$RUNNER_TEMP/chrome-linux64.zip" -d "$install_dir"
+
+          # Install the Debian dependencies shipped with this exact Chrome build.
+          chrome_dir="$install_dir/chrome-linux64"
+          chrome_deps=$(sudo paste -sd, "$chrome_dir/deb.deps")
+          sudo apt-get satisfy -y --no-install-recommends "$chrome_deps"
+
+          cat > "$RUNNER_TEMP/oppia-chrome" <<EOF
+          #!/usr/bin/env bash
+          exec "$chrome_dir/chrome" --disable-setuid-sandbox "\$@"
+          EOF
+          sudo install -m 0755 "$RUNNER_TEMP/oppia-chrome" /usr/bin/google-chrome
+          echo "CHROME_PATH=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+
+          chrome_version=$(google-chrome --version | grep -oE '[0-9]+(\.[0-9]+){3}')
+          [[ "$chrome_version" == "${{ env.CHROME_VERSION }}" ]] || {
+            echo "Error: Expected Chrome ${{ env.CHROME_VERSION }}, got $chrome_version."
+            exit 1
+          }
