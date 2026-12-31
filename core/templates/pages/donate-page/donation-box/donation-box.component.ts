@@ -31,6 +31,8 @@ import {
       class="e2e-test-donate-page-iframe"
       name="donorbox"
       allow="payment"
+      loading="lazy"
+      credentialless
       seamless="seamless"
       frameborder="0"
       scrolling="no"

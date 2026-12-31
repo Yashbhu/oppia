@@ -4378,48 +4378,35 @@ export class LoggedOutUser extends BaseUser {
   }
 
   /**
-   * Opens the donation form if needed and verifies that its iframe loads.
+   * Check the inline form on wide screens and the dialog on narrow screens.
    */
   async isDonorBoxVisbleOnDonatePage(): Promise<void> {
-    const isMobile = this.isViewportAtMobileWidth();
-    if (!(await this.page.locator(donorBoxIframe).isVisible())) {
-      await this.clickOnElementWithSelector(
-        isMobile ? '.donate-modal-button' : '.e2e-test-show-inline-donation-box'
-      );
-    }
     await this.expectElementToBeAttachedInDOM(donorBoxIframe);
-    await this.expectElementToBeVisible(donorBoxIframe);
-    await this.waitForDonorBoxFrameToLoad();
+    const donateButton = this.page.locator('.donate-modal-button');
+    const usesDialog = await donateButton.isVisible();
+    if (usesDialog) {
+      await donateButton.click();
+    }
 
-    if (isMobile) {
+    // The hidden inline iframe can coexist with the open dialog.
+    const iframe = await this.expectElementToBeVisible(
+      usesDialog ? `.donation-box-modal ${donorBoxIframe}` : donorBoxIframe
+    );
+    const frame = await iframe?.contentFrame();
+    if (!frame) {
+      throw new Error('The DonorBox frame was not found.');
+    }
+    await frame.waitForURL(url => url.hostname === 'donorbox.org', {
+      waitUntil: 'commit',
+      timeout: 20000,
+    });
+
+    if (usesDialog) {
       const modal = this.page.locator('.donation-box-modal');
       await modal.getByRole('button', {name: 'Close', exact: true}).click();
       await modal.waitFor({state: 'hidden'});
     }
     showMessage('The donor box is visible on the donate page.');
-  }
-
-  /**
-   * Waits for the DonorBox iframe to start loading its page.
-   */
-  private async waitForDonorBoxFrameToLoad(): Promise<void> {
-    const maxWaitMsecs = 20000;
-    const pollIntervalMsecs = 500;
-    const startTime = Date.now();
-
-    while (Date.now() - startTime < maxWaitMsecs) {
-      const donorBoxFrame = this.page
-        .frames()
-        .find(frame => frame.url().includes('donorbox.org'));
-      if (donorBoxFrame) {
-        return;
-      }
-      await this.page.waitForTimeout(pollIntervalMsecs);
-    }
-
-    throw new Error(
-      'The DonorBox iframe did not finish loading within the expected time.'
-    );
   }
 
   /**
