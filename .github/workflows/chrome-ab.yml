@@ -1,0 +1,230 @@
+name: Chrome 159 Lighthouse on 22 files
+on:
+  push:
+    branches: [experiment/chrome-slim22d-check-24128]
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "40348bfa5fb5b7dcfb5e995a8ff1df6f876c49a1"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Record the existing Chrome command before installing
+        run: |
+          mkdir -p evidence
+          if [ -e /usr/bin/google-chrome ]; then
+            ls -l /usr/bin/google-chrome | tee evidence/original-launcher.txt
+            readlink -f /usr/bin/google-chrome | tee -a evidence/original-launcher.txt
+          fi
+          if [ -e /usr/bin/google-chrome-stable ]; then
+            sha256sum /usr/bin/google-chrome-stable > evidence/original-stable.sha256
+          fi
+      - name: Build fresh production assets
+        run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - name: Run unmodified Lighthouse checks
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          if [ -s evidence/original-stable.sha256 ]; then
+            sha256sum --check evidence/original-stable.sha256 | tee evidence/stable-check.txt
+          fi
+          id -u | tee evidence/runner-uid.txt
+          stat -c '%U %G %a %n' /opt/google/chrome-for-testing/159.0.8154.112/chrome-linux64/deb.deps | tee evidence/dependency-file.txt
+          test "$CHROME_PATH" = /usr/bin/google-chrome
+          node - <<'JS' | tee evidence/lhci-selector.txt
+          const {determineChromePath} = require('@lhci/cli/src/utils.js');
+          const selected = determineChromePath({puppeteerScript: 'unused.js'});
+          console.log('Lighthouse CI selected', selected);
+          require('assert').strictEqual(selected, process.env.CHROME_PATH);
+          JS
+          google-chrome --version | tee evidence/browser.txt
+          python - <<'PY' | tee evidence/browser.log
+          import os, subprocess
+          from scripts import common
+          common.setup_chrome_bin_env_variable()
+          selected = os.environ['CHROME_BIN']
+          print('Resolver:', selected, flush=True)
+          assert selected == '/usr/bin/google-chrome', selected
+          version = subprocess.check_output([selected, '--version'], text=True).strip()
+          print(version, flush=True)
+          expected = '159.0.8154.112'
+          assert version.split()[-1] == expected, version
+          binary = '/opt/google/chrome-for-testing/159.0.8154.112/chrome-linux64/chrome'
+          result = subprocess.run(['ldd', binary], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          print(result.stdout, flush=True)
+          assert result.returncode == 0 and 'not found' not in result.stdout
+          dom = subprocess.check_output([selected, '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--dump-dom', 'data:text/html,<p>oppia-browser-probe</p>'], text=True, timeout=60)
+          print(dom, flush=True)
+          assert 'oppia-browser-probe' in dom
+          PY
+          git rev-parse HEAD^ > evidence/revision.txt
+          lscpu | grep -E 'Architecture|CPU\(s\)|Model name' > evidence/host.txt
+          sha256sum build/*.js > evidence/build.txt
+          grep -l __Zone_disable_ build/*.js | tee evidence/zone-bundles.txt
+          test "$(wc -l < evidence/zone-bundles.txt)" -eq 1
+          grep -q "^build/polyfills[.]" evidence/zone-bundles.txt
+          python -u .github/chrome-validation/observe.py > evidence/observer.log 2>&1 &
+          observer=$!
+          trap 'kill "$observer" 2>/dev/null || true' EXIT
+          code=0
+          python -m scripts.run_lighthouse_tests --skip_build --record_screen --shard "$SHARD" 2>&1 | tee evidence/lighthouse.log || code=$?
+          echo "$code" > evidence/exit-code.txt
+          if [ "$code" -ne 0 ] && [ -s ../lhci-puppeteer-video/video.mp4 ]; then
+            cp ../lhci-puppeteer-video/video.mp4 evidence/setup.mp4
+          fi
+          sha256sum build/*.js > evidence/measured-build.txt
+          cmp evidence/build.txt evidence/measured-build.txt
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chrome-159-shard-${{ matrix.shard }}
+          path: |
+            evidence
+            .lighthouseci
+          include-hidden-files: true
+          retention-days: 7
+  frontend:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "40348bfa5fb5b7dcfb5e995a8ff1df6f876c49a1"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - uses: ./.github/actions/install-chrome
+      - name: Run the full frontend suite with coverage
+        run: |
+          set -euo pipefail
+          echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+          sudo sysctl -p
+          python -m scripts.run_frontend_tests --check_coverage
+      - name: Check TypeScript
+        run: python -m scripts.run_typescript_checks
+      - name: Run strict TypeScript checks
+        run: python -m scripts.run_typescript_checks --strict_checks
+  dashboard-acceptance:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: curriculum-admin
+            suite: create-publish-unpublish-and-delete-the-topic-and-skill
+          - role: curriculum-admin
+            suite: create-skill-with-workedexamples
+          - role: practice-question-reviewer
+            suite: review-submitted-questions
+          - role: translation-submitter
+            suite: translate-exploration-in-target-language
+          - role: exploration-creator
+            suite: preview-math-interactions
+          - role: topic-manager
+            suite: assign-unassign-and-merge-skills-in-skill-dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "40348bfa5fb5b7dcfb5e995a8ff1df6f876c49a1"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: ${{ matrix.role }}/${{ matrix.suite }}
+          viewport-type: desktop
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.suite }}
+  resources:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "40348bfa5fb5b7dcfb5e995a8ff1df6f876c49a1"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Check favicon and other resource handlers
+        run: python -m scripts.run_backend_tests --test_targets=core.controllers.resources_test
+  embeds:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: interested-donor
+            suite: make-a-donation
+            viewport: desktop
+          - role: interested-donor
+            suite: make-a-donation
+            viewport: mobile
+          - role: logged-out-user
+            suite: check-all-user-flow-of-partner
+            viewport: desktop
+          - role: interested-partner-organization
+            suite: submit-a-partnership-application
+            viewport: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the application and CI source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "40348bfa5fb5b7dcfb5e995a8ff1df6f876c49a1"
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/chrome-ab.yml' ':!.github/chrome-validation/observe.py'
+          test "$(uname -m)" = x86_64
+          test "$(lsb_release -rs)" = 22.04
+      - uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - run: python -m scripts.build --prod_env
+      - uses: ./.github/actions/install-chrome
+      - uses: ./.github/actions/run-a-specific-acceptance-test
+        with:
+          test-suite: ${{ matrix.role }}/${{ matrix.suite }}
+          viewport-type: ${{ matrix.viewport }}
+          enable-screen-recording: false
+          modified-suite-name-for-uploads: ${{ matrix.suite }}-${{ matrix.viewport }}
