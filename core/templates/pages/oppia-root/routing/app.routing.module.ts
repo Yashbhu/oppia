@@ -28,6 +28,16 @@ import {NormalizeUrlCaseGuard} from 'pages/oppia-root/routing/normalize-url-case
 import {PracticeSessionAccessGuard} from 'pages/practice-session-page/practice-session-page-auth.guard';
 import {TechnicalFeedbackDashboardPageComponentAuthGuard} from 'pages/technical-feedback-dashboard-page/technical-feedback-dashboard-page.component-auth.guard';
 
+// Large editor and dashboard modules can tie up the main thread. Give the
+// browser a chance to handle input before Angular creates their views.
+const yieldBeforeActivation = async <T>(pageModule: T): Promise<T> => {
+  const {scheduler} = globalThis as typeof globalThis & {
+    scheduler?: {yield?: () => Promise<void>};
+  };
+  await scheduler?.yield?.();
+  return pageModule;
+};
+
 // All paths must be defined in constants.ts file.
 // Otherwise pages will have false 404 status code.
 const routes: Route[] = [
@@ -100,7 +110,7 @@ const routes: Route[] = [
     loadChildren: () =>
       import(
         'pages/contributor-dashboard-page/contributor-dashboard-page.module'
-      ).then(m => m.ContributorDashboardPageModule),
+      ).then(m => yieldBeforeActivation(m.ContributorDashboardPageModule)),
   },
   {
     path: AppConstants.PAGES_REGISTERED_WITH_FRONTEND.MODERATOR.ROUTE,
@@ -214,8 +224,8 @@ const routes: Route[] = [
   {
     path: AppConstants.PAGES_REGISTERED_WITH_FRONTEND.TOPIC_EDITOR.ROUTE,
     loadChildren: () =>
-      import('pages/topic-editor-page/topic-editor-page.module').then(
-        m => m.TopicEditorPageModule
+      import('pages/topic-editor-page/topic-editor-page.module').then(m =>
+        yieldBeforeActivation(m.TopicEditorPageModule)
       ),
     canActivate: [IsLoggedInGuard],
   },
@@ -517,7 +527,7 @@ const routes: Route[] = [
       import(
         // eslint-disable-next-line max-len
         'pages/topics-and-skills-dashboard-page/topics-and-skills-dashboard-page.module'
-      ).then(m => m.TopicsAndSkillsDashboardPageModule),
+      ).then(m => yieldBeforeActivation(m.TopicsAndSkillsDashboardPageModule)),
     canActivate: [IsLoggedInGuard],
   },
   {
@@ -539,8 +549,8 @@ const routes: Route[] = [
   {
     path: AppConstants.PAGES_REGISTERED_WITH_FRONTEND.SKILL_EDITOR.ROUTE,
     loadChildren: () =>
-      import('pages/skill-editor-page/skill-editor-page.module').then(
-        m => m.SkillEditorPageModule
+      import('pages/skill-editor-page/skill-editor-page.module').then(m =>
+        yieldBeforeActivation(m.SkillEditorPageModule)
       ),
     canActivate: [IsLoggedInGuard],
   },
