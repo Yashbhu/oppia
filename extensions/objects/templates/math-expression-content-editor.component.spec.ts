@@ -18,7 +18,7 @@
 
 // @ts-nocheck
 
-import {EventEmitter, NO_ERRORS_SCHEMA} from '@angular/core';
+import {EventEmitter, NgZone, NO_ERRORS_SCHEMA} from '@angular/core';
 import {
   waitForAsync,
   ComponentFixture,
@@ -429,6 +429,41 @@ describe('MathExpressionContentEditorComponent', () => {
     expect(alertsService.addWarning).toHaveBeenCalledWith(
       'SVG failed validation.'
     );
+  });
+
+  it('should process only the last edit made while MathJax loads', fakeAsync(() => {
+    const load = spyOn(insertScriptService, 'loadScript');
+    const processed = jasmine.createSpy('processed');
+    component.value.raw_latex = '';
+    component.value.svg_filename = '';
+    component.valueChanged.subscribe(value => {
+      if (value.raw_latex && !value.mathExpressionSvgIsBeingProcessed) {
+        processed(value.raw_latex, NgZone.isInAngularZone());
+      }
+    });
+    component.ngOnInit();
+    component.debouncedUpdate$.next('x');
+    component.debouncedUpdate$.next('x+y');
+
+    const onLoad = load.calls.mostRecent().args[1];
+    TestBed.inject(NgZone).runOutsideAngular(() => {
+      onLoad();
+      onLoad();
+    });
+    tick(300);
+
+    expect(processed).toHaveBeenCalledOnceWith('x+y', true);
+  }));
+
+  it('should ignore MathJax if the editor closed before it loaded', () => {
+    const load = spyOn(insertScriptService, 'loadScript');
+    spyOn(component.valueChanged, 'emit');
+    component.ngOnInit();
+    component.ngOnDestroy();
+
+    load.calls.mostRecent().args[1]();
+
+    expect(component.valueChanged.emit).not.toHaveBeenCalled();
   });
 
   it('should update local value when user types in the expression editor', fakeAsync(() => {
