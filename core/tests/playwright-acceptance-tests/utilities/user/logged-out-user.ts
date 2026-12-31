@@ -382,6 +382,7 @@ const oppiaSocials = testConstants.OppiaSocials;
 // Donate page selectors and URLs.
 const donateUrl = testConstants.URLs.Donate;
 const donatePageThanksModalURL = testConstants.URLs.DonatePageThanksModalURL;
+const openDonationBoxButton = '.e2e-test-open-donation-box:visible';
 const donorBoxIframe = '.e2e-test-donate-page-iframe';
 const donatePage = '.donate-content-container';
 const donationHeadingSelector = '.e2e-test-donate-heading';
@@ -4378,17 +4379,19 @@ export class LoggedOutUser extends BaseUser {
   }
 
   /**
-   * Checks that the DonorBox iframe is visible on the Donate page.
+   * Opens the donation dialog and checks that the DonorBox iframe is visible.
    * Only its visibility is tested, since the DonorBox is a third-party
    * service.
    */
   async isDonorBoxVisbleOnDonatePage(): Promise<void> {
+    await this.clickOnElementWithSelector(openDonationBoxButton);
     await this.expectElementToBeAttachedInDOM(donorBoxIframe);
+    await this.expectElementToBeVisible(donorBoxIframe);
+    await this.waitForDonorBoxFrameToLoad();
 
-    if (!this.isViewportAtMobileWidth()) {
-      await this.expectElementToBeVisible(donorBoxIframe);
-      await this.waitForDonorBoxFrameToLoad();
-    }
+    const modal = this.page.locator('.donation-box-modal');
+    await modal.getByRole('button', {name: 'Close', exact: true}).click();
+    await modal.waitFor({state: 'hidden'});
     showMessage('The donor box is visible on the donate page.');
   }
 

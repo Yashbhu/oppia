@@ -1,5 +1,5 @@
 <div class="donate-page-container">
-  <div class="donate-page">
+  <div class="donate-page bg-white justify-content-center">
     <div class="donate-content-container">
       <div class="donate-content">
         <div class="donate-content-1">
@@ -154,14 +154,16 @@
         </div>
       </div>
     </div>
-    <button class="donate-modal-button" (click)="openDonationBoxModal()">
+    <button type="button" class="donate-modal-button e2e-test-open-donation-box" (click)="openDonationBoxModal()">
       <img [src]="getStaticImageUrl('/donate/donate-button-heart.svg')" alt="Graphic of a white heart">
       <span>{{ 'I18N_DONATE_PAGE_BREADCRUMB' | translate }}</span>
     </button>
-    <div class="donation-box-container">
-      <div class="donation-box">
+    <div class="donation-box-container w-auto">
+      <div class="donation-box w-auto">
         <div class="donation-box-iframe">
-          <donation-box></donation-box>
+          <button type="button" class="btn btn-lg btn-success mt-2 px-5 e2e-test-open-donation-box" (click)="openDonationBoxModal()">
+            {{ 'I18N_DONATE_PAGE_BREADCRUMB' | translate }}
+          </button>
         </div>
       </div>
     </div>
