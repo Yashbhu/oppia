@@ -1,0 +1,171 @@
+name: Trace Yarn install scripts for 28930
+on:
+  push:
+    branches: [trace-28930-install-scripts]
+    paths: ['.github/workflows/trace-28930.yml']
+permissions:
+  contents: read
+
+jobs:
+  cold:
+    if: github.repository == 'Yashbhu/oppia'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - variant: original-a
+            commit: 5654f8be93f26fc6b40728a0535fe63274b0de37
+          - variant: original-b
+            commit: 5654f8be93f26fc6b40728a0535fe63274b0de37
+          - variant: original-with-fix
+            commit: 5654f8be93f26fc6b40728a0535fe63274b0de37
+          - variant: pr-29034
+            commit: 796b66aa114767eed848e6122e3c0e0badc8ce82
+    name: Cold install (${{ matrix.variant }})
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+      - name: Set up local trace and isolate the cold cache
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          git rev-parse HEAD
+          git hash-object package.json yarn.lock scripts/install_third_party_libs.py
+          test ! -e node_modules
+          test ! -e ../yarn_cache
+          # The PR under test in the original incident changed no installer inputs.
+          # Use the exact develop SHA that its merge action selected.
+          python3 - <<'PY'
+          import os, pathlib, textwrap
+          path = pathlib.Path
+          action = path('.github/actions/merge-develop-and-set-up-dependencies/action.yml')
+          # No cache writeback from diagnostics. Run the real install on a miss.
+          s = action.read_text()
+          assert 'uses: actions/cache@v4' in s
+          action.write_text(s.replace('uses: actions/cache@v4', 'uses: actions/cache/restore@v4')
+                            .replace('        key: ', '        key: trace-28930-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.variant }}-'))
+          installer = path('scripts/install_third_party_libs.py')
+          source = installer.read_text()
+          if os.environ['VARIANT'] == 'original-with-fix':
+              package = path('package.json')
+              deps = package.read_text()
+              assert '"fabric": "^4.1.0"' in deps
+              package.write_text(deps.replace('"fabric": "^4.1.0"', '"fabric": "4.6.0-browser"'))
+              lock = path('yarn.lock')
+              blocks = lock.read_text().split('\n\n')
+              old = next(i for i,s in enumerate(blocks) if s.startswith('fabric@^4.1.0:'))
+              # Unreachable entries are left untouched for this controlled comparison.
+              blocks[old] = textwrap.dedent('''\
+              fabric@4.6.0-browser:
+                version "4.6.0-browser"
+                resolved "https://registry.yarnpkg.com/fabric/-/fabric-4.6.0-browser.tgz#94f6807d7d34f5ce6ae60f1d9c52d76797011a9e"
+                integrity sha512-QE0+DRlpwSutYEy27uSqD/cW98B83aS7hn4MWk1vhfMUum9pvB/9GxOirM0RfHxKOg9nF1AWXPW4LUiczLaLyg==
+              ''').strip()
+              lock.write_text('\n\n'.join(blocks))
+              source = source.replace('        **os.environ,', "        **os.environ,\n        'npm_config_nodedir': common.LIGHTHOUSE_NODE_PATH,")
+          assert ('npm_config_nodedir' in source) == (os.environ['VARIANT'] in ('original-with-fix','pr-29034'))
+          needle = '    install_env = {\n        **os.environ,'
+          assert source.count(needle) == 1
+          installer.write_text(source.replace(needle,needle + '''\n        'NODE_OPTIONS': '--require=' + os.environ['RUNNER_TEMP'] + '/trace.cjs','''))
+          PY
+          sha256sum package.json yarn.lock
+          cat > "$RUNNER_TEMP/trace.cjs" <<'JS'
+          // Lifecycle observation only. Do not record arguments, environment or full URLs.
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const dc = require('node:diagnostics_channel');
+          const path = require('node:path');
+          const out = path.join(process.env.RUNNER_TEMP, 'lifecycle.jsonl');
+          const name = path.basename(process.cwd());
+          const emit = (kind, fields = {}) => {
+            try {
+              fs.appendFileSync(out, JSON.stringify({time:Date.now(),pid:process.pid,name,kind,...fields})+'\n');
+            } catch {}
+          };
+          const isYarn = /[/\\]yarn(?:\.js)?$/.test(process.argv[1] || '');
+          if (isYarn) {
+            emit('yarn', {node:process.version, localHeaders:!!process.env.npm_config_nodedir});
+            const spawn = cp.spawn;
+            cp.spawn = function (...args) {
+              const opts = args[2] || args[1] || {};
+              const env = opts.env || {};
+              const event = env.npm_lifecycle_event;
+              if (!['preinstall','install','postinstall','prepare'].includes(event)) {
+                return spawn.apply(this,args);
+              }
+              const pkg = env.npm_package_name || path.basename(opts.cwd || '.');
+              const version = env.npm_package_version;
+              const start = Date.now();
+              const child = spawn.apply(this,args);
+              const meta = {pkg,version,event,child:child.pid};
+              emit('start', meta);
+              const tick = setInterval(() => emit('running',{...meta,ms:Date.now()-start}), 30000);
+              tick.unref();
+              child.once('close', (code,signal) => {
+                clearInterval(tick);
+                emit('end',{...meta,ms:Date.now()-start,code,signal});
+              });
+              return child;
+            };
+          }
+          if (process.cwd().includes('/node_modules/')) {
+            emit('node', {program:path.basename(process.argv[1] || '')});
+            let count=0;
+            dc.subscribe('http.client.request.start', ({request})=>{
+              const host = String(request.host || '').replace(/[^a-z0-9.-]/gi,'').slice(0,90);
+              const p = String(request.path || '').split('?')[0];
+              const route = /headers\.tar|SHASUMS/.test(p) ? 'node-headers' :
+                /node-canvas|canvas-v/.test(p) ? 'canvas-binary' :
+                /node-re2|\/re2\//.test(p) ? 're2-binary' :
+                /chromium|chrome-linux/i.test(p) ? 'browser' : 'other';
+              const id = ++count;
+              const t = Date.now();
+              emit('request', {id,host,route});
+              request.once('response', res=>{
+                emit('response', {id,host,route,status:res.statusCode,ms:Date.now()-t});
+                res.once('end',()=>emit('response-end',{id,ms:Date.now()-t}));
+              });
+              request.once('close',()=>emit('request-close',{id,ms:Date.now()-t}));
+            });
+          }
+          JS
+          touch "$RUNNER_TEMP/lifecycle.jsonl"
+      - name: Run Oppia installation with the original 30 minute deadline
+        uses: ./.github/actions/merge-develop-and-set-up-dependencies
+      - name: Identify incomplete lifecycle scripts and slow requests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          log = pathlib.Path(os.environ['RUNNER_TEMP']) / 'lifecycle.jsonl'
+          events = [json.loads(line) for line in log.read_text().splitlines()]
+          pending, requests, done = {}, {}, []
+          for e in events:
+              kind=e['kind']
+              k=(e['pid'],e.get('child'))
+              if kind=='start': pending[k]=e
+              if kind=='end':
+                  pending.pop(k,None)
+                  done.append(e)
+              h=(e['pid'],e.get('id'))
+              if kind=='request': requests[h]=e
+              if kind in ('response-end','request-close'): requests.pop(h,None)
+              if kind!='node': print('TRACE',json.dumps(e))
+          print('UNFINISHED SCRIPTS', list(pending.values()))
+          print('UNFINISHED REQUESTS', list(requests.values()))
+          print('DURATIONS',[(e['pkg'],e['event'],e['ms'],e['code']) for e in sorted(done,key=lambda v:-v['ms'])])
+          if not any(e.get('pkg') == 'puppeteer' for e in done+list(pending.values())):
+              raise SystemExit('Expected lifecycle trace missing: inspect raw artifact')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifecycle-${{ matrix.variant }}
+          path: ${{ runner.temp }}/lifecycle.jsonl
+          retention-days: 7
+          if-no-files-found: warn
