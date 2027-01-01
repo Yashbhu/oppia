@@ -4396,8 +4396,13 @@ export class LoggedOutUser extends BaseUser {
     if (!frame) {
       throw new Error('The DonorBox frame was not found.');
     }
-    await frame.waitForURL(url => url.hostname === 'donorbox.org', {
-      waitUntil: 'commit',
+    await frame.waitForURL(
+      url =>
+        url.origin === 'https://donorbox.org' &&
+        url.pathname === '/embed/oppia-annual-fundraising-campaign-2024',
+      {waitUntil: 'commit', timeout: 20000}
+    );
+    await expect(frame.locator('form #donation_custom_amount')).toBeVisible({
       timeout: 20000,
     });
 
