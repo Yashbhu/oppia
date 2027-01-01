@@ -289,6 +289,13 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
     return this.ruleEditor?.editorsReady ?? true;
   }
 
+  private startRuleEdit(): void {
+    // Reordering responses saves the parent's rules even if the editor is
+    // still loading. Keep edits local until saveRules emits them.
+    this.rulesMemento = this.rules;
+    this.rules = cloneDeep(this.rules);
+  }
+
   addNewRule(): void {
     if (!this.canChangeRules) {
       return;
@@ -338,9 +345,7 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
       description = description.replace(PATTERN, ' ');
     }
 
-    // Save the state of the rules before adding a new one (in case the
-    // user cancels the addition).
-    this.rulesMemento = cloneDeep(this.rules);
+    this.startRuleEdit();
 
     // TODO(bhenning): Should use functionality in ruleEditor.js, but
     // move it to ResponsesService in StateResponses.js to properly
@@ -366,13 +371,10 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
   }
 
   cancelActiveRuleEdit(): void {
-    this.rules.splice(0, this.rules.length);
     if (this.rulesMemento) {
-      for (let i = 0; i < this.rulesMemento.length; i++) {
-        this.rules.push(this.rulesMemento[i]);
-      }
+      this.rules = this.rulesMemento;
+      this.saveRules();
     }
-    this.saveRules();
   }
 
   saveRules(): void {
@@ -416,7 +418,7 @@ export class AnswerGroupEditor implements OnInit, OnDestroy {
 
     this.originalContentIdToContent =
       this.getTranslatableRulesContentIdToContentMap();
-    this.rulesMemento = cloneDeep(this.rules);
+    this.startRuleEdit();
     this.changeActiveRuleIndex(index);
   }
 

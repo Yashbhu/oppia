@@ -16,6 +16,7 @@
  * @fileoverview Unit test for Answer Group Editor Component.
  */
 
+import {CdkDragSortEvent} from '@angular/cdk/drag-drop';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {By} from '@angular/platform-browser';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
@@ -27,6 +28,7 @@ import {RuleTypeSelector} from '../rule-editor/rule-type-selector.directive';
 import {ReplaceInputsWithEllipsesPipe} from 'filters/string-utility-filters/replace-inputs-with-ellipses.pipe';
 import {TruncatePipe} from 'filters/string-utility-filters/truncate.pipe';
 import {ConvertToPlainTextPipe} from 'filters/string-utility-filters/convert-to-plain-text.pipe';
+import {WrapTextWithEllipsisPipe} from 'filters/string-utility-filters/wrap-text-with-ellipsis.pipe';
 import {LoggerService} from 'services/contextual/logger.service';
 import {EventEmitter, NO_ERRORS_SCHEMA} from '@angular/core';
 import {
@@ -38,11 +40,15 @@ import {
 } from '@angular/core/testing';
 import {StateEditorService} from 'components/state-editor/state-editor-properties-services/state-editor.service';
 import {StateInteractionIdService} from 'components/state-editor/state-editor-properties-services/state-interaction-id.service';
+import {StateResponsesComponent} from 'components/state-editor/state-responses-editor/state-responses.component';
+import {AnswerGroup} from 'domain/exploration/answer-group.model';
+import {Interaction} from 'domain/exploration/interaction.model';
 import {Rule} from 'domain/exploration/rule.model';
 import {ParameterizeRuleDescriptionPipe} from 'filters/parameterize-rule-description.pipe';
 import {ResponsesService} from 'pages/exploration-editor-page/editor-tab/services/responses.service';
 import {TrainingDataEditorPanelService} from 'pages/exploration-editor-page/editor-tab/training-panel/training-data-editor-panel.service';
 import {AlertsService} from 'services/alerts.service';
+import {EditabilityService} from 'services/editability.service';
 import {ExternalSaveService} from 'services/external-save.service';
 import {AnswerGroupEditor} from './answer-group-editor.component';
 import {PlatformFeatureService} from 'services/platform-feature.service';
@@ -95,6 +101,7 @@ describe('Answer Group Editor Component', () => {
         TranslateModule.forRoot(),
       ],
       declarations: [
+        StateResponsesComponent,
         AnswerGroupEditor,
         ParameterizeRuleDescriptionPipe,
         RuleEditorComponent,
@@ -103,6 +110,8 @@ describe('Answer Group Editor Component', () => {
         TruncatePipe,
       ],
       providers: [
+        ParameterizeRuleDescriptionPipe,
+        WrapTextWithEllipsisPipe,
         ReplaceInputsWithEllipsesPipe,
         ExternalSaveService,
         StateEditorService,
@@ -485,6 +494,68 @@ describe('Answer Group Editor Component', () => {
     });
   });
 
+  const expectReorderWithoutDraft = async (
+    loadState: 'loading' | 'failed'
+  ): Promise<void> => {
+    stateInteractionIdService.savedMemento = 'NumericExpressionInput';
+    spyOn(TestBed.inject(EditabilityService), 'isEditable').and.returnValue(
+      true
+    );
+    const load = spyOn(ObjectEditorComponent.prototype, 'loadEditors');
+    if (loadState === 'failed') {
+      spyOn(TestBed.inject(LoggerService), 'error');
+      load.and.rejectWith(new Error('Download failed'));
+    } else {
+      load.and.returnValue(new Promise<never>(() => undefined));
+    }
+    const groups = ['1', '2'].map(x =>
+      AnswerGroup.createNew(
+        [new Rule('MatchesExactlyWith', {x}, {x: 'NumericExpression'})],
+        Outcome.createNew('dest', 'feedback_' + x, '', []),
+        [],
+        null
+      )
+    );
+    const parent = TestBed.createComponent(StateResponsesComponent);
+    parent.detectChanges();
+    responsesService.onInitializeAnswerGroups.emit(
+      new Interaction(groups, [], {}, null, [], 'NumericExpressionInput', null)
+    );
+    parent.detectChanges();
+    const responses = parent.componentInstance;
+    const save = spyOn(responses.onSaveInteractionAnswerGroups, 'emit');
+    const tab = parent.nativeElement.querySelector('.e2e-test-response-tab');
+    tab.click();
+    parent.detectChanges();
+    parent.nativeElement.querySelector('.e2e-test-add-answer').click();
+    parent.detectChanges();
+    await parent.whenStable();
+    parent.detectChanges();
+
+    const editor = parent.debugElement
+      .query(By.directive(ObjectEditorComponent))
+      .injector.get(ObjectEditorComponent);
+    expect(editor.loadState).toBe(loadState);
+    expect(responses.answerGroups).toEqual(groups);
+
+    tab.click();
+    parent.detectChanges();
+    expect(responses.activeAnswerGroupIndex).toBe(-1);
+    responses.drop({
+      previousIndex: 0,
+      currentIndex: 1,
+    } as CdkDragSortEvent<AnswerGroup[]>);
+    expect(save).toHaveBeenCalledOnceWith([groups[1], groups[0]]);
+  };
+
+  it('should omit the draft when reordering while the editor loads', async () => {
+    await expectReorderWithoutDraft('loading');
+  });
+
+  it('should omit the draft when reordering after the editor fails', async () => {
+    await expectReorderWithoutDraft('failed');
+  });
+
   it('should not add rule for interaction specs without description', () => {
     stateInteractionIdService.savedMemento = 'MultipleChoiceInput';
     component.rules = [];
@@ -597,6 +668,24 @@ describe('Answer Group Editor Component', () => {
     component.cancelActiveRuleEdit();
 
     expect(component.rules).toEqual([rule2]);
+  });
+
+  it('should only publish an edited answer on save and ignore a late cancel', () => {
+    const original = new Rule('Equals', {x: [3, 2]}, {x: 'RatioExpression'});
+    component.rules = [original];
+    component.isEditable = true;
+    const save = spyOn(component.onSaveAnswerGroupRules, 'emit');
+
+    component.openRuleEditor(0);
+    component.rules[0].inputs.x = [4, 3];
+    expect(original.inputs.x).toEqual([3, 2]);
+    expect(save).not.toHaveBeenCalled();
+
+    component.saveRules();
+    component.cancelActiveRuleEdit();
+    expect(save).toHaveBeenCalledOnceWith([
+      new Rule('Equals', {x: [4, 3]}, {x: 'RatioExpression'}),
+    ]);
   });
 
   it('should check if ML is enabled', () => {
